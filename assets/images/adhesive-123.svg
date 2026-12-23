@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F9FBFC"/>
+      <stop offset="70%" stop-color="#F0F4F7"/>
+      <stop offset="100%" stop-color="#E6ECF1"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0F172A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="25%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="85%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="slateJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="18%" stop-color="#475569"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="85%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="amberJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="22%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="88%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="orangeCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="30%" stop-color="#FB923C"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="darkCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="32%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="specHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#studioBg)"/>
+
+  <ellipse cx="405" cy="692" rx="235" ry="30" fill="url(#floorShadow)"/>
+  <!-- Left: Activator Aerosol Can -->
+  <g transform="translate(0,0)">
+    <rect x="195" y="245" width="138" height="430" rx="14" fill="url(#slateJug)"/>
+    <rect x="195" y="285" width="138" height="85" fill="#EA580C"/>
+    <path d="M198,248 C198,215 225,196 264,196 C303,196 330,215 330,248 Z" fill="url(#metalRim)"/>
+    <rect x="225" y="132" width="78" height="68" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="264" cy="155" r="6" fill="#EA580C"/>
+    <rect x="208" y="250" width="24" height="415" fill="url(#specHighlight)"/>
+    <text x="264" y="340" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="34" fill="#FFFFFF">۱۲۳</text>
+    <text x="264" y="425" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="700" font-size="20" fill="#F8FAFC">اسپری فعال‌ساز</text>
+    <text x="264" y="460" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="600" font-size="17" fill="#FBBF24">چسب فوری صنعتی</text>
+  </g>
+  <!-- Center: Cyanoacrylate Glue Bottle -->
+  <g transform="translate(0,0)">
+    <polygon points="398,320 418,320 426,400 390,400" fill="url(#orangeCap)"/>
+    <polygon points="384,400 432,400 448,448 368,448" fill="#E2E8F0"/>
+    <rect x="362" y="445" width="92" height="232" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <rect x="368" y="490" width="80" height="135" rx="8" fill="#0F172A"/>
+    <text x="408" y="548" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="24" fill="#F59E0B">۱۲۳</text>
+    <text x="408" y="585" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="700" font-size="15" fill="#FFFFFF">چسب قطره</text>
+  </g>
+  <!-- Right: Twin Steel Epoxy Syringe / Tubes -->
+  <g transform="translate(0,0)">
+    <!-- Plunger -->
+    <rect x="500" y="210" width="110" height="18" rx="5" fill="#EA580C"/>
+    <rect x="524" y="228" width="16" height="115" fill="#CBD5E1"/>
+    <rect x="570" y="228" width="16" height="115" fill="#CBD5E1"/>
+    <!-- Dual Barrels -->
+    <rect x="492" y="340" width="126" height="18" rx="4" fill="#334155"/>
+    <rect x="502" y="358" width="48" height="275" rx="8" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="560" y="358" width="48" height="275" rx="8" fill="#475569" stroke="#64748B" stroke-width="2"/>
+    <!-- Tips & Cap -->
+    <rect x="520" y="633" width="70" height="42" rx="6" fill="url(#orangeCap)"/>
+    <text x="526" y="495" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="20" fill="#FBBF24" transform="rotate(-90 526 495)">رزین فولادی</text>
+    <text x="584" y="495" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="20" fill="#FFFFFF" transform="rotate(-90 584 495)">سخت‌کننده</text>
+  </g>
+</svg>

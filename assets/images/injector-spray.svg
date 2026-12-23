@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F9FBFC"/>
+      <stop offset="70%" stop-color="#F0F4F7"/>
+      <stop offset="100%" stop-color="#E6ECF1"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0F172A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="25%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="85%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="slateJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="18%" stop-color="#475569"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="85%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="amberJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="22%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="88%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="orangeCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="30%" stop-color="#FB923C"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="darkCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="32%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="specHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#studioBg)"/>
+
+  <ellipse cx="400" cy="705" rx="125" ry="25" fill="url(#floorShadow)"/>
+  <!-- Red precision extension straw taped along side -->
+  <rect x="492" y="165" width="7" height="515" rx="3" fill="#EF4444"/>
+  <!-- Spray Actuator Head -->
+  <rect x="372" y="118" width="56" height="46" rx="8" fill="url(#orangeCap)"/>
+  <circle cx="400" cy="138" r="6" fill="#FFFFFF"/>
+  <!-- Brushed Steel Dome & Rim -->
+  <path d="M312,228 C312,184 348,162 400,162 C452,162 488,184 488,228 Z" fill="url(#metalRim)"/>
+  <rect x="306" y="224" width="188" height="12" rx="5" fill="url(#metalRim)" stroke="#64748B" stroke-width="1"/>
+  <!-- Aerosol Can Body -->
+  <rect x="310" y="236" width="180" height="452" rx="6" fill="url(#slateJug)"/>
+  <!-- Diagonal Orange Industrial Accent -->
+  <polygon points="310,275 490,245 490,340 310,370" fill="#EA580C"/>
+  <!-- Specular Sheen -->
+  <rect x="322" y="236" width="28" height="452" fill="url(#specHighlight)"/>
+  <!-- Bottom Rolled Steel Rim -->
+  <rect x="306" y="684" width="188" height="14" rx="5" fill="url(#metalRim)" stroke="#64748B" stroke-width="1"/>
+  <!-- Spray Mist Icon -->
+  <circle cx="400" cy="438" r="42" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>
+  <rect x="393" y="408" width="14" height="22" rx="3" fill="#CBD5E1"/>
+  <path d="M400,432 L374,464 M400,432 L400,468 M400,432 L426,464" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <!-- Persian Labels -->
+  <text x="400" y="318" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="900" font-size="24" fill="#FFFFFF">انژکتورشور</text>
+  <text x="400" y="524" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="20" fill="#FFFFFF">تمیزکننده دریچه گاز</text>
+  <text x="400" y="556" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="600" font-size="16" fill="#CBD5E1">و سیستم سوخت‌رسانی</text>
+  <rect x="345" y="610" width="110" height="32" rx="8" fill="#0F172A" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="400" y="632" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="18" fill="#FBBF24">۴۵۰ میل</text>
+</svg>

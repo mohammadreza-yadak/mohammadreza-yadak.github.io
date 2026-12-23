@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F9FBFC"/>
+      <stop offset="70%" stop-color="#F0F4F7"/>
+      <stop offset="100%" stop-color="#E6ECF1"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0F172A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="25%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="85%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="slateJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="18%" stop-color="#475569"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="85%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="amberJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="22%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="88%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="orangeCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="30%" stop-color="#FB923C"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="darkCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="32%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="specHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#studioBg)"/>
+
+  <defs>
+    <linearGradient id="coolantGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84CC16"/>
+      <stop offset="35%" stop-color="#22C55E"/>
+      <stop offset="85%" stop-color="#15803D"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+    <linearGradient id="hdpeWhite" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.88"/>
+      <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="75%" stop-color="#CBD5E1" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.88"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="692" rx="140" ry="28" fill="url(#floorShadow)"/>
+  <!-- Translucent HDPE 1L Bottle -->
+  <path d="M352,162 L448,162 L462,215 L505,275 C516,292 522,312 522,335 L522,645 C522,670 502,688 476,688 L324,688 C298,688 278,670 278,645 L278,335 C278,312 284,292 295,275 L338,215 Z"
+        fill="url(#hdpeWhite)" stroke="#CBD5E1" stroke-width="2"/>
+  <!-- Glowing Organic Coolant Inside -->
+  <path d="M286,320 C330,312 470,328 514,320 L514,642 C514,663 497,680 474,680 L326,680 C303,680 286,663 286,642 Z"
+        fill="url(#coolantGreen)" opacity="0.84"/>
+  <!-- Bottle Highlight -->
+  <rect x="296" y="295" width="26" height="365" rx="13" fill="url(#specHighlight)"/>
+  <!-- Cap -->
+  <rect x="348" y="146" width="104" height="16" rx="4" fill="#EA580C"/>
+  <rect x="352" y="102" width="96" height="44" rx="8" fill="url(#orangeCap)"/>
+  <!-- Front Label -->
+  <rect x="310" y="355" width="180" height="265" rx="16" fill="#0F172A" stroke="#84CC16" stroke-width="3"/>
+  <!-- Snowflake / Thermometer emblem -->
+  <circle cx="400" cy="442" r="42" fill="#1E293B" stroke="#22C55E" stroke-width="2.5"/>
+  <g stroke="#84CC16" stroke-width="4" stroke-linecap="round">
+    <line x1="400" y1="414" x2="400" y2="470"/>
+    <line x1="375" y1="428" x2="425" y2="456"/>
+    <line x1="425" y1="428" x2="375" y2="456"/>
+  </g>
+  <text x="400" y="522" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="24" fill="#FFFFFF">ضدیخ و ضدجوش</text>
+  <text x="400" y="555" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="600" font-size="17" fill="#84CC16">پایه آلی چهارفصل</text>
+  <rect x="345" y="575" width="110" height="30" rx="8" fill="#1E293B"/>
+  <text x="400" y="596" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="18" fill="#F8FAFC">۱ لیتری</text>
+</svg>

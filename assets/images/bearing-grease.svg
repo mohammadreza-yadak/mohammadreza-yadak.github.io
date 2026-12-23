@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F9FBFC"/>
+      <stop offset="70%" stop-color="#F0F4F7"/>
+      <stop offset="100%" stop-color="#E6ECF1"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0F172A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="25%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="85%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="slateJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="18%" stop-color="#475569"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="85%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="amberJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="22%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="88%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="orangeCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="30%" stop-color="#FB923C"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="darkCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="32%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="specHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#studioBg)"/>
+
+  <defs>
+    <radialGradient id="greaseSwirl" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="45%" stop-color="#D97706"/>
+      <stop offset="85%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="385" cy="655" rx="220" ry="38" fill="url(#floorShadow)"/>
+  <!-- Canister Body -->
+  <path d="M210,300 L550,300 L535,615 C533,645 465,665 380,665 C295,665 227,645 225,615 Z" fill="url(#slateJug)"/>
+  <!-- Specular vertical sheen -->
+  <path d="M235,305 L275,305 L285,645 L248,638 Z" fill="url(#specHighlight)"/>
+  <!-- Bottom metal rim -->
+  <ellipse cx="380" cy="622" rx="155" ry="26" fill="none" stroke="url(#metalRim)" stroke-width="8"/>
+  <!-- Label Band -->
+  <path d="M218,385 C290,408 470,408 542,385 L534,565 C465,588 295,588 226,565 Z" fill="#1E293B" stroke="#F59E0B" stroke-width="3"/>
+  <!-- Bearing Icon -->
+  <circle cx="380" cy="462" r="38" fill="#0F172A" stroke="#F59E0B" stroke-width="4"/>
+  <circle cx="380" cy="462" r="16" fill="none" stroke="#CBD5E1" stroke-width="4"/>
+  <circle cx="380" cy="435" r="5" fill="#FBBF24"/><circle cx="380" cy="489" r="5" fill="#FBBF24"/>
+  <circle cx="353" cy="462" r="5" fill="#FBBF24"/><circle cx="407" cy="462" r="5" fill="#FBBF24"/>
+  <circle cx="361" cy="443" r="5" fill="#FBBF24"/><circle cx="399" cy="481" r="5" fill="#FBBF24"/>
+  <circle cx="399" cy="443" r="5" fill="#FBBF24"/><circle cx="361" cy="481" r="5" fill="#FBBF24"/>
+  <text x="380" y="534" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="25" fill="#FFFFFF">گریس نسوز لیتیومی</text>
+  <text x="380" y="562" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="700" font-size="17" fill="#FBBF24">مخصوص بلبرینگ و جلوبندی • ۵۰۰ گرم</text>
+  <!-- Open Top Rim & Rich Amber Grease -->
+  <ellipse cx="380" cy="300" rx="172" ry="44" fill="url(#metalRim)" stroke="#64748B" stroke-width="2"/>
+  <ellipse cx="380" cy="300" rx="156" ry="36" fill="url(#greaseSwirl)"/>
+  <path d="M275,298 C315,280 375,315 435,290 C465,280 490,295 505,302" fill="none" stroke="#FDE68A" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  <!-- Resting Metal Lid angled at bottom right -->
+  <g transform="translate(555, 595) rotate(-18)">
+    <ellipse cx="0" cy="0" rx="95" ry="28" fill="url(#metalRim)" stroke="#475569" stroke-width="3"/>
+    <ellipse cx="0" cy="-4" rx="82" ry="21" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F9FBFC"/>
+      <stop offset="70%" stop-color="#F0F4F7"/>
+      <stop offset="100%" stop-color="#E6ECF1"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0F172A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="25%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="85%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="slateJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="18%" stop-color="#475569"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="85%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="amberJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="22%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="88%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="orangeCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="30%" stop-color="#FB923C"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="darkCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="32%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="specHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#studioBg)"/>
+
+  <ellipse cx="400" cy="712" rx="115" ry="22" fill="url(#floorShadow)"/>
+  <!-- Long Caulking Nozzle -->
+  <polygon points="393,72 407,72 422,238 378,238" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="372" y="235" width="56" height="18" rx="4" fill="#CBD5E1"/>
+  <!-- Cartridge Shoulder -->
+  <path d="M322,275 C322,258 355,250 400,250 C445,250 478,258 478,275 Z" fill="url(#metalRim)"/>
+  <!-- Cylindrical Cartridge Body -->
+  <rect x="322" y="272" width="156" height="425" rx="8" fill="url(#slateJug)"/>
+  <!-- Amber Accent Header -->
+  <rect x="322" y="295" width="156" height="78" fill="#F59E0B"/>
+  <!-- Specular Highlight -->
+  <rect x="334" y="274" width="24" height="420" fill="url(#specHighlight)"/>
+  <!-- Bottom Plunger Rim -->
+  <rect x="316" y="688" width="168" height="16" rx="5" fill="#0F172A"/>
+  <!-- Car glass / Seal icon -->
+  <rect x="350" y="405" width="100" height="74" rx="12" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>
+  <path d="M366,456 L378,424 L422,424 L434,456 Z" fill="none" stroke="#F8FAFC" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="400" y="344" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="900" font-size="24" fill="#0F172A">سیلیکون مشکی</text>
+  <text x="400" y="525" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="21" fill="#FFFFFF">چسب آکواریوم</text>
+  <text x="400" y="558" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="600" font-size="16" fill="#CBD5E1">آب‌بندی شیشه و بدنه خودرو</text>
+  <rect x="350" y="605" width="100" height="32" rx="8" fill="#EA580C"/>
+  <text x="400" y="627" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">۳۰۰ میل</text>
+</svg>

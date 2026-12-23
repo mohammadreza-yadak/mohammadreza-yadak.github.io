@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F9FBFC"/>
+      <stop offset="70%" stop-color="#F0F4F7"/>
+      <stop offset="100%" stop-color="#E6ECF1"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0F172A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="25%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="85%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="slateJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="18%" stop-color="#475569"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="85%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="amberJug" x1="0%" y1="0%" x2="100%" y2="15%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="22%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="88%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="orangeCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="30%" stop-color="#FB923C"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="darkCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="32%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="specHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#studioBg)"/>
+
+  <defs>
+    <linearGradient id="crimsonTube" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#991B1B"/>
+      <stop offset="28%" stop-color="#EF4444"/>
+      <stop offset="62%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="705" rx="135" ry="24" fill="url(#floorShadow)"/>
+  <!-- Cone Applicator Nozzle -->
+  <polygon points="384,95 416,95 430,220 370,220" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="364" y="218" width="72" height="22" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+  <!-- Tube Shoulders -->
+  <polygon points="364,240 436,240 488,288 312,288" fill="url(#metalRim)"/>
+  <!-- Aluminum Squeeze Tube Body -->
+  <polygon points="312,288 488,288 502,672 298,672" fill="url(#slateJug)"/>
+  <!-- Upper Red Heat Band -->
+  <polygon points="312,288 488,288 493,415 307,415" fill="url(#crimsonTube)"/>
+  <!-- Specular Sheen -->
+  <polygon points="324,288 352,288 344,672 312,672" fill="url(#specHighlight)"/>
+  <!-- Crimped Metal Bottom Fold -->
+  <rect x="292" y="670" width="216" height="24" rx="3" fill="url(#metalRim)" stroke="#64748B" stroke-width="1.5"/>
+  <line x1="296" y1="678" x2="504" y2="678" stroke="#475569" stroke-width="1.5"/>
+  <line x1="296" y1="686" x2="504" y2="686" stroke="#475569" stroke-width="1.5"/>
+  <!-- Graphics & Text -->
+  <text x="400" y="345" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">چسب واشرساز</text>
+  <text x="400" y="382" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="700" font-size="19" fill="#FEF2F2">سیلیکونی نسوز (مزدا)</text>
+  <!-- Temp resistance badge -->
+  <rect x="334" y="450" width="132" height="58" rx="12" fill="#0F172A" stroke="#EF4444" stroke-width="2.5"/>
+  <text x="400" y="488" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="26" fill="#F59E0B">+۳۴۰°C</text>
+  <text x="400" y="558" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="700" font-size="18" fill="#E2E8F0">مقاوم در برابر روغن و حرارت</text>
+  <text x="400" y="625" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="800" font-size="20" fill="#FBBF24">۸۵ گرمی اصلی</text>
+</svg>
