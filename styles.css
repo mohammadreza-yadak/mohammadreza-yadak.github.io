@@ -2865,3 +2865,337 @@ ul {
   border-color: var(--amber-600);
   color: var(--white);
 }
+
+/* ==========================================================================
+   ۱۲. موتور شخصی‌سازی ظاهر، شکل/اندازه دکمه‌ها و پنجره درگاه پرداخت آنلاین
+   ========================================================================== */
+:root {
+  --btn-radius: 12px;
+  --btn-height: 43px;
+  --btn-font-size: 13.5px;
+  --btn-px: 15px;
+  --btn-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  --btn-border: none;
+}
+
+/* اعمال متغیرهای سراسری اندازه و شکل دکمه‌ها */
+.btn-add-cart,
+.btn-details,
+.btn-finder-submit,
+.btn-modal-add,
+.btn-online-pay,
+.btn-telegram-order {
+  border-radius: var(--btn-radius) !important;
+  min-height: var(--btn-height);
+  height: auto;
+  padding-block: 6px;
+  padding-inline: var(--btn-px);
+  font-size: var(--btn-font-size);
+}
+
+.btn-add-cart,
+.btn-finder-submit,
+.btn-modal-add,
+.btn-online-pay,
+.btn-telegram-order,
+.btn-cart-header {
+  box-shadow: var(--btn-shadow);
+  border: var(--btn-border);
+}
+
+.btn-call-header,
+.btn-cart-header,
+.btn-card-pay,
+.btn-sms-order,
+.btn-copy-order,
+.btn-direct-call,
+.btn-modal-call {
+  border-radius: var(--btn-radius) !important;
+}
+
+.floating-contact__trigger {
+  border-radius: var(--btn-radius) !important;
+}
+
+.btn-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-custom-icon {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.vehicle-pill-card__icon img,
+.category-card__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* چیدمان ۲ ستونه فشرده در موبایل (در صورت انتخاب در پنل مدیریت) */
+@media (max-width: 559px) {
+  body.mobile-cols-2 .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body.mobile-cols-2 .product-card__body {
+    padding: 10px;
+    gap: 7px;
+  }
+  body.mobile-cols-2 .product-card__title {
+    font-size: 13.5px;
+  }
+  body.mobile-cols-2 .product-card__desc,
+  body.mobile-cols-2 .product-card__code,
+  body.mobile-cols-2 .product-card__price-label {
+    display: none;
+  }
+  body.mobile-cols-2 .product-card__price {
+    font-size: 15px;
+  }
+  body.mobile-cols-2 .product-card__actions {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  body.mobile-cols-2 .btn-details {
+    min-height: 32px;
+    font-size: 11.5px;
+  }
+  body.mobile-cols-2 .btn-add-cart {
+    min-height: 36px;
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
+
+/* چیدمان ۳ ستونه در دسکتاپ */
+@media (min-width: 1220px) {
+  body.desktop-cols-3 .products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* پر کردن کامل کادر عکس محصول */
+body.img-fit-cover .product-card__img {
+  object-fit: cover;
+}
+
+/* جایگاه راست برای دکمه شناور */
+body.floating-pos-right .floating-contact {
+  inset-inline-end: auto;
+  inset-inline-start: 18px;
+  align-items: flex-start;
+}
+
+/* دکمه‌های جدید سبد خرید و درگاه پرداخت */
+.cart-fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--slate-600);
+}
+
+.btn-online-pay {
+  width: 100%;
+  background: linear-gradient(135deg, #15803D, #16A34A);
+  color: #FFFFFF;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.btn-online-pay:hover {
+  filter: brightness(0.94);
+}
+
+.btn-online-pay svg {
+  width: 19px;
+  height: 19px;
+}
+
+.btn-card-pay,
+.btn-sms-order {
+  min-height: 40px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 8px;
+  transition: all 160ms ease;
+}
+
+.btn-card-pay {
+  background-color: var(--amber-50);
+  border: 1.5px solid var(--amber-500);
+  color: var(--slate-900);
+}
+
+.btn-card-pay:hover {
+  background-color: var(--amber-100);
+}
+
+.btn-sms-order {
+  background-color: var(--slate-100);
+  border: 1px solid var(--slate-300);
+  color: var(--slate-800);
+}
+
+.btn-sms-order:hover {
+  background-color: var(--slate-200);
+}
+
+.btn-card-pay svg,
+.btn-sms-order svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* پنجره اختصاصی پرداخت آنلاین شاپرک و کارت‌به‌کارت */
+.payment-modal {
+  max-width: 540px;
+}
+
+.payment-modal__body {
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pay-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background-color: var(--slate-100);
+  padding: 5px;
+  border-radius: 12px;
+}
+
+.pay-tab-btn {
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--slate-600);
+  transition: all 150ms ease;
+}
+
+.pay-tab-btn.is-active {
+  background-color: var(--white);
+  color: var(--slate-900);
+  box-shadow: var(--shadow-xs);
+}
+
+.pay-amount-banner {
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.pay-amount-banner__toman {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--slate-900);
+}
+
+.pay-amount-banner__rial {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate-500);
+}
+
+.bank-card-visual {
+  background: linear-gradient(135deg, var(--slate-900), var(--slate-800));
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bank-card-visual__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--amber-400);
+}
+
+.bank-card-visual__num {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-align: center;
+  direction: ltr;
+  padding-block: 6px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+
+.bank-card-visual__holder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--slate-200);
+}
+
+.shaparak-notice {
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.tracking-box {
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tracking-box input {
+  height: 42px;
+  border-radius: 9px;
+  border: 1.5px solid var(--slate-300);
+  background-color: var(--white);
+  padding-inline: 12px;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.tracking-box input:focus {
+  border-color: var(--amber-600);
+}

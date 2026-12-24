@@ -528,31 +528,69 @@
 
       <!-- فرم مشخصات مشتری -->
       <div class="cart-customer-form" id="cart-customer-form" hidden>
-        <h3 class="cart-customer-form__title">مشخصات سفارش‌دهنده (جهت هماهنگی سریع‌تر)</h3>
+        <h3 class="cart-customer-form__title">مشخصات خریدار و نحوه تحویل</h3>
         <div class="cart-input-group">
           <label for="customer-name-input">نام و نام خانوادگی</label>
           <input type="text" id="customer-name-input" placeholder="مثلاً: علی رضایی" />
         </div>
         <div class="cart-input-group">
-          <label for="customer-phone-input">شماره تماس</label>
+          <label for="customer-phone-input">شماره موبایل</label>
           <input type="tel" id="customer-phone-input" placeholder="مثلاً: ۰۹۱۴۱۲۳۴۵۶۷" />
         </div>
         <div class="cart-input-group">
           <label for="customer-car-input">مدل دقیق خودرو</label>
           <input type="text" id="customer-car-input" placeholder="مثلاً: پژو ۴۰۵ مدل ۹۸ یا پراید ۱۳۱" />
         </div>
-        <div class="cart-order-note">
-          با زدن دکمه «ثبت و ارسال سفارش در تلگرام»، متن کامل سفارش به صورت خودکار کپی شده و گفتگوی تلگرام فروشگاه باز می‌شود.
+        <div class="cart-input-group">
+          <label for="customer-address-input">آدرس ارسال یا تحویل حضوری</label>
+          <input type="text" id="customer-address-input" placeholder="مثلاً: تحویل حضوری مغازه یا آدرس دقیق پستی" />
+        </div>
+        <div class="cart-order-note" id="cart-shipping-note">
+          تحویل حضوری در خلخال (جاده سنتو) رایگان — ارسال سریع به سراسر کشور
         </div>
       </div>
     </div>
 
     <div class="cart-drawer__footer" id="cart-footer" hidden>
+      <div class="cart-fee-row" id="cart-shipping-fee-row" hidden>
+        <span>هزینه بسته‌بندی و ارسال:</span>
+        <span><strong id="cart-shipping-fee-val">۰</strong> تومان</span>
+      </div>
       <div class="cart-total-row">
-        <span class="cart-total-label">جمع کل سفارش (<span id="cart-total-qty">۰</span> قلم):</span>
+        <span class="cart-total-label">مبلغ قابل پرداخت (<span id="cart-total-qty">۰</span> قلم):</span>
         <span class="cart-total-amount"><span id="cart-total-price">۰</span> <small style="font-size:13px;font-weight:700;color:var(--slate-600);">تومان</small></span>
       </div>
 
+      <!-- ۱. دکمه پرداخت آنلاین درگاه بانکی شاپرک -->
+      <button type="button" class="btn-online-pay" id="online-pay-btn">
+        <span class="btn-icon-slot" id="online-pay-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </span>
+        <span id="online-pay-btn-label">پرداخت آنلاین با کارت‌های عضو شتاب</span>
+      </button>
+
+      <!-- ۲. دکمه پرداخت کارت‌به‌کارت + پیامک -->
+      <div class="cart-secondary-actions" id="cart-alt-pay-row">
+        <button type="button" class="btn-card-pay" id="card-to-card-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <path d="M6 15h4"/>
+          </svg>
+          <span id="card-to-card-btn-label">پرداخت کارت‌به‌کارت</span>
+        </button>
+
+        <a href="sms:09143525501" class="btn-sms-order" id="sms-checkout-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>
+          </svg>
+          <span id="sms-checkout-btn-label">سفارش با پیامک</span>
+        </a>
+      </div>
+
+      <!-- ۳. دکمه ثبت سفارش در تلگرام -->
       <a
         href="https://t.me/+989147008247"
         target="_blank"
@@ -564,9 +602,10 @@
           <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
           <path d="M22 2 11 13"/>
         </svg>
-        <span>ثبت و ارسال سفارش در تلگرام</span>
+        <span id="telegram-checkout-btn-label">ثبت و ارسال سفارش در تلگرام</span>
       </a>
 
+      <!-- ۴. کپی متن فاکتور و تماس مستقیم -->
       <div class="cart-secondary-actions">
         <button type="button" class="btn-copy-order" id="copy-order-text-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -580,13 +619,28 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/>
           </svg>
-          <span>تماس مستقیم برای سفارش</span>
+          <span id="cart-direct-call-label">تماس مستقیم برای سفارش</span>
         </a>
       </div>
     </div>
   </aside>
 
-  <!-- دکمه شناور ارتباط سریع (گوشه پایین-چپ در چیدمان راست‌به‌چپ) -->
+  <!-- پنجره پرداخت آنلاین شاپرک و کارت‌به‌کارت بانکی -->
+  <div class="modal-backdrop" id="payment-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="payment-modal-heading" aria-hidden="true">
+    <div class="product-modal payment-modal">
+      <div class="product-modal__header">
+        <span class="product-modal__header-title" id="payment-modal-heading">تکمیل پرداخت و نهایی‌سازی سفارش</span>
+        <button type="button" class="btn-icon-close" id="close-payment-modal-btn" aria-label="بستن پنجره پرداخت">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="payment-modal__body" id="payment-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- دکمه شناور ارتباط سریع -->
   <div class="floating-contact" id="floating-contact-widget">
     <div class="floating-contact__menu" id="floating-contact-menu">
       <a href="https://t.me/+989147008247" target="_blank" rel="noopener noreferrer" class="floating-action-pill floating-action-pill--telegram" id="floating-telegram-link">
@@ -605,10 +659,12 @@
     </div>
 
     <button type="button" class="floating-contact__trigger" id="floating-contact-toggle" aria-expanded="false" aria-controls="floating-contact-menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>
-      </svg>
-      <span>ارتباط سریع</span>
+      <span class="btn-icon-slot" id="floating-trigger-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>
+        </svg>
+      </span>
+      <span id="floating-trigger-label">ارتباط سریع</span>
     </button>
   </div>
 

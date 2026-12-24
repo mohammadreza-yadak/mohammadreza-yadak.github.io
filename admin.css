@@ -952,3 +952,135 @@ img {
   height: 100%;
   object-fit: contain;
 }
+
+/* ==========================================================================
+   استودیوی طراحی ظاهر، دکمه‌ها و تنظیمات درگاه پرداخت در پنل مدیریت
+   ========================================================================== */
+.theme-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .theme-presets-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: var(--slate-50);
+  border: 2px solid var(--slate-200);
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--slate-800);
+  transition: all 150ms ease;
+}
+
+.preset-btn:hover {
+  border-color: var(--slate-400);
+}
+
+.preset-btn.is-active {
+  border-color: var(--amber-600);
+  background-color: var(--amber-50);
+}
+
+.preset-swatches {
+  display: inline-flex;
+  border-radius: 999px;
+  overflow: hidden;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.preset-swatches span {
+  flex: 1;
+  height: 100%;
+}
+
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-200);
+}
+
+.color-picker-row input[type="color"] {
+  width: 44px;
+  height: 36px;
+  border: 1px solid var(--slate-300);
+  border-radius: 8px;
+  padding: 2px;
+  background-color: var(--white);
+  cursor: pointer;
+}
+
+.live-theme-preview {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--slate-300);
+  box-shadow: var(--shadow-sm);
+}
+
+.live-theme-preview__header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #FFFFFF;
+}
+
+.live-theme-preview__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.live-sample-card {
+  padding: 14px;
+  border: 1px solid var(--slate-200);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-icon-uploader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mini-icon-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: var(--slate-900);
+  border: 1px solid var(--slate-300);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mini-icon-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

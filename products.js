@@ -45,7 +45,81 @@ const __STORE_DATA__ = {
         "title": "ارسال سریع و تحویل حضوری",
         "desc": "آماده‌سازی فوری سفارش‌های تلگرامی و تلفنی و تحویل سریع در خلخال، جاده سنتو."
       }
-    ]
+    ],
+    "theme": {
+      "preset": "industrial-amber",
+      "primaryColor": "#EA580C",
+      "primaryHoverColor": "#C2410C",
+      "accentColor": "#F59E0B",
+      "headerBgColor": "#0F172A",
+      "secondaryDarkColor": "#1E293B",
+      "pageBgColor": "#F8FAFC",
+      "cardBgColor": "#FFFFFF",
+      "buttonShape": "rounded",
+      "buttonSize": "md",
+      "buttonStyle": "shadow",
+      "cardRadius": "md",
+      "fontSizeScale": "md",
+      "mobileGridCols": 1,
+      "desktopGridCols": 4,
+      "productImageFit": "contain",
+      "floatingPosition": "left",
+      "sections": {
+        "showTopBar": true,
+        "showPartFinder": true,
+        "showVehiclesStrip": true,
+        "showCategoriesGrid": true,
+        "showTrustSection": true,
+        "showTipsSection": true,
+        "showFloatingContact": true
+      }
+    },
+    "buttons": {
+      "addToCartText": "افزودن به سبد",
+      "addToCartIcon": "plus",
+      "addToCartCustomImg": "",
+      "detailsBtnText": "جزئیات فنی",
+      "outOfStockBtnText": "تماس برای موجودی",
+      "finderBtnText": "مشاهده قطعات",
+      "finderBtnIcon": "search",
+      "finderBtnCustomImg": "",
+      "headerCallText": "تماس",
+      "headerCartText": "سبد خرید",
+      "floatingBtnText": "ارتباط سریع",
+      "floatingBtnCustomImg": ""
+    },
+    "payment": {
+      "shippingNote": "تحویل حضوری در خلخال (جاده سنتو) رایگان — ارسال سریع به سراسر کشور",
+      "shippingFee": 0,
+      "onlineGateway": {
+        "enabled": true,
+        "provider": "payping",
+        "merchantIdOrUsername": "",
+        "gatewayUrl": "",
+        "buttonText": "پرداخت آنلاین با کارت‌های عضو شتاب",
+        "buttonCustomImg": ""
+      },
+      "cardToCard": {
+        "enabled": true,
+        "cardNumber": "",
+        "cardHolder": "محمدرضا",
+        "bankName": "بانک ملت",
+        "shebaNumber": "",
+        "buttonText": "پرداخت کارت‌به‌کارت بانکی"
+      },
+      "telegramOrder": {
+        "enabled": true,
+        "buttonText": "ثبت و ارسال سفارش در تلگرام"
+      },
+      "smsOrder": {
+        "enabled": true,
+        "buttonText": "ارسال سفارش با پیامک (بدون فیلترشکن)"
+      },
+      "phoneOrder": {
+        "enabled": true,
+        "buttonText": "تماس مستقیم برای سفارش"
+      }
+    }
   },
   "vehicles": [
     {
@@ -53,35 +127,40 @@ const __STORE_DATA__ = {
       "name": "پراید",
       "finderLabel": "پراید",
       "subtitle": "صبا، ۱۳۱، ۱۳۲، ۱۱۱ و پراید وانت",
-      "badge": "پرمصرف‌ترین"
+      "badge": "پرمصرف‌ترین",
+      "customImage": ""
     },
     {
       "id": "peugeot",
       "name": "پژو",
       "finderLabel": "پژو (۴۰۵ / پارس)",
       "subtitle": "پژو ۴۰۵، پارس و روآ",
-      "badge": "تنوع کامل"
+      "badge": "تنوع کامل",
+      "customImage": ""
     },
     {
       "id": "samand",
       "name": "سمند",
       "finderLabel": "سمند",
       "subtitle": "سمند معمولی، موتور ملی و سورن",
-      "badge": "قطعات شرکتی"
+      "badge": "قطعات شرکتی",
+      "customImage": ""
     },
     {
       "id": "nissan",
       "name": "نیسان",
       "finderLabel": "نیسان (زامیاد)",
       "subtitle": "انژکتوری، کاربراتوری و دوگانه‌سوز",
-      "badge": "سنگین‌کار"
+      "badge": "سنگین‌کار",
+      "customImage": ""
     },
     {
       "id": "paykan",
       "name": "پیکان",
       "finderLabel": "پیکان",
       "subtitle": "پیکان سواری، پیکان وانت و آریسان",
-      "badge": "کمیاب و اصلی"
+      "badge": "کمیاب و اصلی",
+      "customImage": ""
     },
     {
       "id": "universal",
@@ -89,7 +168,8 @@ const __STORE_DATA__ = {
       "finderLabel": "عمومی (روغن و چسب)",
       "subtitle": "روانکارها، ضدیخ، گریس و چسب‌ها",
       "badge": "همه خودروها",
-      "hideInQuickStrip": true
+      "hideInQuickStrip": true,
+      "customImage": ""
     }
   ],
   "categories": [
@@ -98,42 +178,48 @@ const __STORE_DATA__ = {
       "title": "قطعات موتوری و سوخت‌رسانی",
       "shortTitle": "موتوری و سوخت‌رسانی",
       "description": "پمپ بنزین، سوزن انژکتور، تسمه تایم و قطعات اصلی پیشرانه",
-      "icon": "engine"
+      "icon": "engine",
+      "customImage": ""
     },
     {
       "id": "oils-fluids",
       "title": "روغن موتور، ضدیخ و گریس",
       "shortTitle": "روغن، ضدیخ و گریس",
       "description": "انواع روغن موتور چهارفصل، ضدیخ پایه آلی و گریس نسوز بلبرینگ",
-      "icon": "oil"
+      "icon": "oil",
+      "customImage": ""
     },
     {
       "id": "adhesives-chemicals",
       "title": "انواع چسب‌های خودرویی و صنعتی",
       "shortTitle": "چسب و اسپری صنعتی",
       "description": "چسب واشرساز حرارتی، چسب ۱۲۳، دوقلو، آکواریوم مشکی و انژکتورشور",
-      "icon": "adhesive"
+      "icon": "adhesive",
+      "customImage": ""
     },
     {
       "id": "consumables-filters",
       "title": "لوازم مصرفی و فیلترها",
       "shortTitle": "مصرفی و فیلترها",
       "description": "فیلتر هوا، شمع موتور و قطعات سرویس دوره‌ای با طول عمر بالا",
-      "icon": "filter"
+      "icon": "filter",
+      "customImage": ""
     },
     {
       "id": "brakes-suspension",
       "title": "سیستم ترمز ",
       "shortTitle": "ترمز، کلاچ ",
       "description": "لنت ترمز بدون آزبست، کیت کامل دیسک و صفحه کلاچ ",
-      "icon": "brake"
+      "icon": "brake",
+      "customImage": ""
     },
     {
       "id": "electrical-sensors",
       "title": "برق خودرو و سنسورها",
       "shortTitle": "برق و سنسورها",
       "description": "سنسور اکسیژن، فشنگی دمای آب، وایر شمع سیلیکونی و قطعات برقی",
-      "icon": "sensor"
+      "icon": "sensor",
+      "customImage": ""
     }
   ],
   "finderGroups": [
