@@ -2789,3 +2789,79 @@ ul {
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   ۱۱. نوار اطلاعیه، وضعیت ناموجود و لینک پنل مدیریت
+   ========================================================================== */
+.announcement-bar {
+  background: linear-gradient(90deg, var(--amber-700), var(--amber-600));
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  padding-block: 8px;
+}
+
+.announcement-bar[hidden] {
+  display: none !important;
+}
+
+.announcement-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.badge-stock--out {
+  background-color: rgba(254, 242, 242, 0.96);
+  border-color: #FECACA;
+  color: #B91C1C;
+}
+
+.badge-stock--out .badge-stock__dot {
+  background-color: #DC2626;
+}
+
+.btn-out-of-stock {
+  background-color: var(--slate-700);
+}
+
+.btn-out-of-stock:hover {
+  background-color: var(--slate-800);
+}
+
+.footer-bottom__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.footer-bottom__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--slate-300);
+  font-size: 12px;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.footer-admin-link:hover {
+  background-color: var(--amber-600);
+  border-color: var(--amber-600);
+  color: var(--white);
+}

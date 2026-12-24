@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت فروشگاه | لوازم یدکی محمدرضا</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+  <!-- ۱. صفحه ورود امن مدیر فروشگاه -->
+  <section class="login-screen" id="admin-login-screen">
+    <div class="login-card">
+      <div class="login-card__brand">
+        <div class="login-card__logo">
+          <img src="./assets/images/store-logo.png" alt="لوگوی لوازم یدکی محمدرضا" />
+        </div>
+        <div>
+          <h1 class="login-card__title">پنل مدیریت لوازم یدکی محمدرضا</h1>
+          <p class="login-card__sub">مدیریت قیمت‌ها، عکس‌ها، محصولات و تنظیمات سایت با گوشی</p>
+        </div>
+      </div>
+
+      <div class="error-alert" id="login-error-box" hidden></div>
+
+      <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-field">
+          <label for="gh-token-input" class="form-label">کلید دسترسی مدیریت (کد توکن گیت‌هاب)</label>
+          <input
+            type="password"
+            id="gh-token-input"
+            class="form-input ltr-input"
+            placeholder="ghp_..."
+            autocomplete="off"
+            required
+          />
+          <span class="form-hint">این کلید فقط در مرورگر گوشی خودتان ذخیره می‌شود و به هیچ سرور دیگری ارسال نمی‌گردد.</span>
+        </div>
+
+        <details style="font-size:12.5px;color:var(--slate-600);">
+          <summary style="cursor:pointer;font-weight:700;">تنظیمات پیشرفته آدرس مخزن (به‌صورت خودکار تنظیم شده)</summary>
+          <div class="form-field" style="margin-top:8px;">
+            <label for="gh-repo-input" class="form-label">نام کاربری و مخزن گیت‌هاب</label>
+            <input
+              type="text"
+              id="gh-repo-input"
+              class="form-input ltr-input"
+              value="mohammadreza-yadak/mohammadreza-yadak.github.io"
+            />
+          </div>
+        </details>
+
+        <label class="checkbox-line">
+          <input type="checkbox" id="remember-token-check" checked />
+          <span>ذخیره کلید در همین گوشی برای ورود خودکار دفعات بعد</span>
+        </label>
+
+        <button type="submit" class="btn-primary" id="login-submit-btn">
+          <span>ورود به پنل مدیریت</span>
+        </button>
+      </form>
+
+      <div class="help-box">
+        <strong>چطور کلید مدیریت بسازم؟ (فقط یک‌بار برای همیشه)</strong><br />
+        ۱. روی لینک <a href="https://github.com/settings/tokens/new?description=MohammadrezaYadakAdmin&scopes=repo" target="_blank" rel="noopener noreferrer">ساخت کلید جدید در گیت‌هاب</a> بزنید (گزینه <code>repo</code> از قبل تیک خورده است).<br />
+        ۲. پایین صفحه دکمه سبز <strong>Generate token</strong> را بزنید، کد <code>ghp_...</code> را کپی و در کادر بالا وارد کنید.
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid var(--slate-100);">
+        <button type="button" class="btn-secondary" id="demo-mode-btn" style="flex:1;">
+          پیش‌نمایش آزمایشی محیط پنل
+        </button>
+        <a href="./index.html" class="btn-secondary">بازگشت به سایت</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ۲. محیط اصلی داشبورد مدیریت -->
+  <div id="admin-app-shell" hidden>
+    <header class="admin-header">
+      <div class="admin-container">
+        <div class="admin-header__top">
+          <div class="admin-header__brand">
+            <img src="./assets/images/store-logo.png" alt="لوگو" class="admin-header__logo" id="admin-header-logo" />
+            <span class="admin-header__title">پنل مدیریت</span>
+          </div>
+          <div class="admin-header__actions">
+            <a href="./index.html" target="_blank" class="btn-header-link" id="view-live-site-link">مشاهده سایت ↗</a>
+            <button type="button" class="btn-header-link" id="admin-logout-btn">خروج</button>
+          </div>
+        </div>
+
+        <nav class="admin-tabs" aria-label="بخش‌های پنل مدیریت">
+          <button type="button" class="admin-tab-btn is-active" data-tab="products" id="tab-btn-products">
+            محصولات و قیمت‌ها
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="store" id="tab-btn-store">
+            مشخصات، لوگو و تماس
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="homepage" id="tab-btn-homepage">
+            بنر، تیترها و دسته‌بندی
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tips" id="tab-btn-tips">
+            نکات فنی و پشتیبان‌گیری
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="demo-banner" id="demo-mode-banner" hidden>
+      حالت آزمایشی فعال است: تغییرات در این حالت برای تست محیط پنل است. برای انتشار دائمی روی سایت اصلی، روی «خروج» بزنید و با کلید مدیریت گیت‌هاب وارد شوید.
+    </div>
+
+    <main class="admin-main admin-container">
+      <!-- تب ۱: مدیریت محصولات و قیمت‌ها -->
+      <section id="tab-panel-products" class="admin-tab-panel">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-box__num" id="stat-total-products">۰</div>
+            <div class="stat-box__label">کل محصولات</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__num" style="color:var(--emerald-700);" id="stat-instock-products">۰</div>
+            <div class="stat-box__label">موجود در انبار</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__num" style="color:var(--red-600);" id="stat-outstock-products">۰</div>
+            <div class="stat-box__label">ناموجود</div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="padding:14px;">
+          <div class="products-toolbar">
+            <input
+              type="search"
+              id="admin-prod-search"
+              class="form-input"
+              placeholder="جستجوی نام قطعه، برند یا کد کالا..."
+            />
+            <select id="admin-prod-cat-filter" class="form-select">
+              <option value="all">همه دسته‌بندی‌ها</option>
+            </select>
+            <button type="button" class="btn-primary" id="add-new-product-btn">
+              <span>+ افزودن محصول جدید</span>
+            </button>
+          </div>
+          <p class="form-hint">
+            نکته سریع: می‌توانید قیمت و موجودی هر قطعه را مستقیماً در کادر زیر همان قطعه عوض کنید و در پایان دکمه <strong>«ذخیره و انتشار در سایت»</strong> پایین صفحه را بزنید.
+          </p>
+        </div>
+
+        <div class="admin-products-list" id="admin-products-list"></div>
+      </section>
+
+      <!-- تب ۲: مشخصات مغازه، لوگو، اطلاعیه و تماس -->
+      <section id="tab-panel-store" class="admin-tab-panel" hidden>
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">نوار اطلاعیه ویژه بالای سایت</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <label class="checkbox-line">
+              <input type="checkbox" id="cfg-announcement-enabled" />
+              <span>نمایش نوار اطلاعیه رنگی در بالاترین بخش سایت (مناسب تخفیف‌ها، پیام‌های فوری یا ساعت کاری ایام تعطیل)</span>
+            </label>
+            <div class="form-field">
+              <label for="cfg-announcement-text" class="form-label">متن اطلاعیه بالای سایت</label>
+              <input type="text" id="cfg-announcement-text" class="form-input" placeholder="مثلاً: فروش ویژه ضدیخ و روغن موتور آغاز شد!" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">لوگوی رسمی و نام فروشگاه</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="image-uploader-box">
+              <div class="image-uploader-preview" style="border-radius:50%;width:110px;height:110px;background:var(--slate-900);">
+                <img src="./assets/images/store-logo.png" alt="لوگوی فروشگاه" id="cfg-logo-preview" style="object-fit:cover;" />
+              </div>
+              <div class="image-uploader-actions">
+                <label class="btn-secondary" style="cursor:pointer;">
+                  <span>انتخاب لوگوی جدید از گالری گوشی</span>
+                  <input type="file" id="cfg-logo-file-input" accept="image/*" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="cfg-name" class="form-label">نام فروشگاه</label>
+                <input type="text" id="cfg-name" class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="cfg-tagline" class="form-label">شعار کوتاه زیر نام (در هدر)</label>
+                <input type="text" id="cfg-tagline" class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="cfg-address" class="form-label">آدرس مغازه</label>
+                <input type="text" id="cfg-address" class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="cfg-hours" class="form-label">ساعات کاری فروشگاه</label>
+                <input type="text" id="cfg-hours" class="form-input" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-footer-about" class="form-label">متن معرفی فروشگاه در پایین سایت (فوتر)</label>
+              <textarea id="cfg-footer-about" class="form-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">شماره‌های تماس، تلگرام و اینستاگرام</h2>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="cfg-phone-raw" class="form-label">شماره تماس مستقیم و مشاوره</label>
+              <input type="tel" id="cfg-phone-raw" class="form-input ltr-input" placeholder="09143525501" />
+              <span class="form-hint">با تغییر این شماره، تمام دکمه‌های تماس سایت خودکار عوض می‌شوند.</span>
+            </div>
+            <div class="form-field">
+              <label for="cfg-tg-phone" class="form-label">شماره نمایشی سفارش تلگرام</label>
+              <input type="tel" id="cfg-tg-phone" class="form-input ltr-input" placeholder="09147008247" />
+            </div>
+            <div class="form-field">
+              <label for="cfg-tg-url" class="form-label">لینک مستقیم تلگرام سفارشات</label>
+              <input type="url" id="cfg-tg-url" class="form-input ltr-input" placeholder="https://t.me/+989147008247" />
+            </div>
+            <div class="form-field">
+              <label for="cfg-ig-handle" class="form-label">آیدی پیج اینستاگرام</label>
+              <input type="text" id="cfg-ig-handle" class="form-input ltr-input" placeholder="@mohammadreza.yadak" />
+            </div>
+            <div class="form-field">
+              <label for="cfg-ig-url" class="form-label">لینک پیج اینستاگرام</label>
+              <input type="url" id="cfg-ig-url" class="form-input ltr-input" placeholder="https://instagram.com/mohammadreza.yadak" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۳: بنر، تیترها، دسته‌بندی‌ها و خودروها -->
+      <section id="tab-panel-homepage" class="admin-tab-panel" hidden>
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">بنر و تیترهای بخش اصلی بالای سایت</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="image-uploader-box">
+              <div class="image-uploader-preview" style="width:220px;height:165px;">
+                <img src="./assets/images/hero-banner.jpg" alt="بنر اصلی" id="cfg-hero-preview" style="object-fit:cover;" />
+              </div>
+              <div class="image-uploader-actions">
+                <label class="btn-secondary" style="cursor:pointer;">
+                  <span>تغییر عکس بنر صفحه اصلی از گالری گوشی</span>
+                  <input type="file" id="cfg-hero-file-input" accept="image/*" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-hero-eyebrow" class="form-label">خط معرفی بالای تیتر اصلی</label>
+              <input type="text" id="cfg-hero-eyebrow" class="form-input" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="cfg-hero-start" class="form-label">بخش اول تیتر بزرگ</label>
+                <input type="text" id="cfg-hero-start" class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="cfg-hero-highlight" class="form-label">عبارت رنگی برجسته وسط تیتر</label>
+                <input type="text" id="cfg-hero-highlight" class="form-input" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-hero-end" class="form-label">ادامه تیتر بزرگ</label>
+              <input type="text" id="cfg-hero-end" class="form-input" />
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-hero-subtitle" class="form-label">توضیحات زیر تیتر اصلی</label>
+              <textarea id="cfg-hero-subtitle" class="form-textarea"></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-hero-overlay" class="form-label">عنوان کارت ضمانت روی عکس بنر</label>
+              <input type="text" id="cfg-hero-overlay" class="form-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">۴ کارت تضمین و اعتماد فروشگاه</h2>
+          </div>
+          <div id="admin-trust-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">مدیریت خودروهای فروشگاه</h2>
+            <button type="button" class="btn-secondary" id="add-vehicle-btn">+ افزودن خودروی جدید</button>
+          </div>
+          <p class="form-hint" style="margin-bottom:12px;">می‌توانید نام و مدل خودروها را ویرایش کنید یا خودروی جدید (مثلاً تیبا و کوییک) به سایت اضافه کنید.</p>
+          <div id="admin-vehicles-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">مدیریت دسته‌بندی‌های قطعات</h2>
+            <button type="button" class="btn-secondary" id="add-category-btn">+ افزودن دسته‌بندی جدید</button>
+          </div>
+          <div id="admin-categories-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- تب ۴: نکات فنی و بکاپ -->
+      <section id="tab-panel-tips" class="admin-tab-panel" hidden>
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">نکات فنی و آموزشی نگهداری خودرو</h2>
+            <button type="button" class="btn-primary" id="add-tip-btn">+ افزودن مطلب فنی جدید</button>
+          </div>
+          <div id="admin-tips-list" style="display:flex;flex-direction:column;gap:16px;"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">پشتیبان‌گیری و بازگردانی کل اطلاعات سایت</h2>
+          </div>
+          <p class="form-hint" style="margin-bottom:14px;">
+            هر زمان خواستید یک نسخه پشتیبان کامل از تمام محصولات، قیمت‌ها و تنظیمات سایت روی گوشی خود ذخیره کنید یا فایل پشتیبان قبلی را بازگردانید.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-secondary" id="download-backup-btn">دانلود فایل پشتیبان روی گوشی</button>
+            <label class="btn-secondary" style="cursor:pointer;">
+              <span>بازگردانی اطلاعات از فایل پشتیبان</span>
+              <input type="file" id="restore-backup-input" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- نوار چسبان پایین صفحه برای ذخیره نهایی و انتشار روی سایت -->
+    <div class="publish-bar" id="publish-bar">
+      <div class="publish-bar__inner">
+        <span class="publish-bar__status" id="publish-status-text">همه اطلاعات با سایت هماهنگ است</span>
+        <div class="publish-bar__actions">
+          <button type="button" class="btn-secondary" id="discard-changes-btn" hidden>لغو تغییرات</button>
+          <button type="button" class="btn-primary" id="publish-changes-btn">
+            <span>ذخیره و انتشار تغییرات در سایت</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال افزودن / ویرایش کامل یک محصول -->
+  <div class="editor-backdrop" id="product-editor-backdrop" hidden>
+    <div class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+      <div class="editor-modal__header">
+        <h2 style="font-size:16px;font-weight:800;" id="editor-modal-title">ویرایش محصول</h2>
+        <button type="button" id="close-editor-btn" style="color:#fff;font-size:22px;line-height:1;padding:4px 8px;" aria-label="بستن">×</button>
+      </div>
+
+      <form id="product-editor-form" class="editor-modal__body">
+        <!-- عکس محصول -->
+        <div class="image-uploader-box">
+          <div class="image-uploader-preview">
+            <img src="./assets/images/oxygen-sensor.jpg" alt="پیش‌نمایش عکس قطعه" id="ed-img-preview" />
+          </div>
+          <div class="image-uploader-actions">
+            <label class="btn-primary" style="min-height:40px;font-size:13px;cursor:pointer;">
+              <span>انتخاب عکس از دوربین یا گالری گوشی</span>
+              <input type="file" id="ed-img-file-input" accept="image/*" hidden />
+            </label>
+            <button type="button" class="btn-secondary" id="toggle-existing-gallery-btn" style="min-height:40px;font-size:12.5px;">
+              انتخاب از عکس‌های موجود سایت
+            </button>
+          </div>
+          <label class="checkbox-line" style="font-size:12px;">
+            <input type="checkbox" id="ed-img-crop-square" />
+            <span>برش تمام‌صفحه مربعی (اگر تیک نزنید، کل قطعه بدون برش روی زمینه روشن قرار می‌گیرد)</span>
+          </label>
+          <div class="gallery-grid" id="existing-images-gallery" hidden></div>
+        </div>
+
+        <div class="form-field">
+          <label for="ed-title" class="form-label">نام کامل قطعه یا کالا *</label>
+          <input type="text" id="ed-title" class="form-input" placeholder="مثلاً: واشر سرسیلندر پژو ۴۰۵ و سمند اصلی" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="ed-price" class="form-label">قیمت فروش (به تومان) *</label>
+            <input type="text" inputmode="numeric" id="ed-price" class="form-input" placeholder="مثلاً 480000 یا ۴۸۰۰۰۰" required />
+            <span class="quick-price-preview" id="ed-price-preview">۰ تومان</span>
+          </div>
+          <div class="form-field">
+            <label for="ed-category" class="form-label">دسته‌بندی محصول *</label>
+            <select id="ed-category" class="form-select"></select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="ed-brand" class="form-label">برند / شرکت سازنده</label>
+            <input type="text" id="ed-brand" class="form-input" placeholder="مثلاً: ایساکو اصلی" />
+          </div>
+          <div class="form-field">
+            <label for="ed-code" class="form-label">کد کالا</label>
+            <input type="text" id="ed-code" class="form-input" placeholder="مثلاً: م‌ر-۴۰۱" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="form-label">وضعیت موجودی در انبار</label>
+            <label class="checkbox-line" style="min-height:44px;padding:8px 12px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:10px;">
+              <input type="checkbox" id="ed-instock" checked />
+              <span>کالا موجود و قابل افزودن به سبد خرید است</span>
+            </label>
+          </div>
+          <div class="form-field">
+            <label for="ed-stock-label" class="form-label">متن برچسب موجودی</label>
+            <input type="text" id="ed-stock-label" class="form-input" placeholder="موجود در انبار" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="ed-badge" class="form-label">برچسب ویژه بالای کارت (اختیاری)</label>
+          <input type="text" id="ed-badge" class="form-input" placeholder="مثلاً: پرفروش، پیشنهاد مکانیک، تخفیف ویژه یا خالی بگذارید" />
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;" id="ed-badge-presets">
+            <button type="button" class="meta-pill" data-badge-val="پرفروش">پرفروش</button>
+            <button type="button" class="meta-pill" data-badge-val="پیشنهاد مکانیک">پیشنهاد مکانیک</button>
+            <button type="button" class="meta-pill" data-badge-val="تخفیف ویژه">تخفیف ویژه</button>
+            <button type="button" class="meta-pill" data-badge-val="جدید">جدید</button>
+            <button type="button" class="meta-pill" data-badge-val="ضمانت اصالت">ضمانت اصالت</button>
+            <button type="button" class="meta-pill" data-badge-val="">بدون برچسب</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">خودروهای سازگار (تیک بزنید):</span>
+          <div class="vehicles-check-grid" id="ed-vehicles-checks"></div>
+        </div>
+
+        <div class="form-field">
+          <label for="ed-compat-labels" class="form-label">برچسب‌های ریز مدل خودرو روی کارت (با ویرگول «،» جدا کنید)</label>
+          <input type="text" id="ed-compat-labels" class="form-input" placeholder="مثلاً: پژو ۴۰۵، پژو پارس، سمند" />
+        </div>
+
+        <div class="form-field">
+          <label for="ed-short-desc" class="form-label">توضیح کوتاه روی کارت محصول</label>
+          <textarea id="ed-short-desc" class="form-textarea" style="min-height:66px;"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="ed-full-desc" class="form-label">توضیحات فنی کامل (نمایش در پنجره جزئیات)</label>
+          <textarea id="ed-full-desc" class="form-textarea"></textarea>
+        </div>
+
+        <div class="form-field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="form-label">جدول مشخصات فنی قطعه</span>
+            <button type="button" class="btn-secondary" id="add-spec-row-btn" style="min-height:32px;font-size:12px;">+ افزودن سطر</button>
+          </div>
+          <div id="ed-specs-container"></div>
+        </div>
+      </form>
+
+      <div class="editor-modal__footer">
+        <button type="button" class="btn-secondary" id="cancel-editor-btn">انصراف</button>
+        <button type="button" class="btn-primary" id="save-editor-btn">تایید و اعمال روی لیست</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- اعلان‌های پنل مدیریت -->
+  <div class="admin-toast-wrap" id="admin-toast-wrap" aria-live="polite"></div>
+
+  <script src="./products.js"></script>
+  <script src="./admin.js"></script>
+</body>
+</html>

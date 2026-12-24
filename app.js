@@ -81,12 +81,12 @@
     imgEl.replaceWith(fallback);
   };
 
-  const products = Array.isArray(window.STORE_PRODUCTS) ? window.STORE_PRODUCTS : [];
-  const categories = Array.isArray(window.STORE_CATEGORIES) ? window.STORE_CATEGORIES : [];
-  const vehicles = Array.isArray(window.STORE_VEHICLES) ? window.STORE_VEHICLES : [];
-  const finderGroups = Array.isArray(window.FINDER_CATEGORY_GROUPS) ? window.FINDER_CATEGORY_GROUPS : [];
-  const tips = Array.isArray(window.AUTOMOTIVE_TIPS) ? window.AUTOMOTIVE_TIPS : [];
-  const config = window.STORE_CONFIG || {};
+  let products = Array.isArray(window.STORE_PRODUCTS) ? window.STORE_PRODUCTS : [];
+  let categories = Array.isArray(window.STORE_CATEGORIES) ? window.STORE_CATEGORIES : [];
+  let vehicles = Array.isArray(window.STORE_VEHICLES) ? window.STORE_VEHICLES : [];
+  let finderGroups = Array.isArray(window.FINDER_CATEGORY_GROUPS) ? window.FINDER_CATEGORY_GROUPS : [];
+  let tips = Array.isArray(window.AUTOMOTIVE_TIPS) ? window.AUTOMOTIVE_TIPS : [];
+  let config = window.STORE_CONFIG || {};
 
   // وضعیت مرکزی برنامه
   const state = {
@@ -518,9 +518,9 @@
             onerror="window.handleImageFallback(this, '${escapeHtml(item.title)}', '${escapeHtml(catTitle)}')"
           />
           <div class="product-card__badges">
-            <span class="badge-stock">
+            <span class="badge-stock ${item.inStock === false ? "badge-stock--out" : ""}">
               <span class="badge-stock__dot" aria-hidden="true"></span>
-              <span>${escapeHtml(item.stockLabel || "موجود در انبار")}</span>
+              <span>${escapeHtml(item.stockLabel || (item.inStock === false ? "ناموجود" : "موجود در انبار"))}</span>
             </span>
             ${
               item.featuredBadge
@@ -562,17 +562,23 @@
               >
                 جزئیات فنی
               </button>
-              <button
-                type="button"
-                class="btn-add-cart"
-                data-add-cart="${escapeHtml(item.id)}"
-                id="btn-add-${escapeHtml(item.id)}"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14"/>
-                </svg>
-                <span>افزودن به سبد</span>
-              </button>
+              ${
+                item.inStock === false
+                  ? `<a href="tel:${escapeHtml(config.phoneRaw || "09143525501")}" class="btn-add-cart btn-out-of-stock">
+                      <span>تماس برای موجودی</span>
+                    </a>`
+                  : `<button
+                      type="button"
+                      class="btn-add-cart"
+                      data-add-cart="${escapeHtml(item.id)}"
+                      id="btn-add-${escapeHtml(item.id)}"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                      <span>افزودن به سبد</span>
+                    </button>`
+              }
             </div>
           </div>
         </div>
@@ -675,6 +681,9 @@
       )
       .join("");
 
+    const phoneRaw = config.phoneRaw || "09143525501";
+    const phoneDisp = toPersianDigits(config.phoneDisplay || phoneRaw);
+
     els.modalBody.innerHTML = `
       <div class="product-modal__media">
         <img
@@ -686,9 +695,9 @@
 
       <div class="product-modal__info">
         <div class="product-modal__badges">
-          <span class="badge-stock">
+          <span class="badge-stock ${product.inStock === false ? "badge-stock--out" : ""}">
             <span class="badge-stock__dot" aria-hidden="true"></span>
-            <span>${escapeHtml(product.stockLabel || "موجود در انبار")}</span>
+            <span>${escapeHtml(product.stockLabel || (product.inStock === false ? "ناموجود" : "موجود در انبار"))}</span>
           </span>
           <span class="product-card__brand">برند: ${escapeHtml(product.brand)}</span>
           ${
@@ -722,26 +731,32 @@
             </div>
           </div>
 
-          <div class="product-modal__actions-row">
-            <div class="qty-stepper" aria-label="تعداد سفارش">
-              <button type="button" id="modal-qty-inc" aria-label="افزایش تعداد">+</button>
-              <span id="modal-qty-value">۱</span>
-              <button type="button" id="modal-qty-dec" aria-label="کاهش تعداد">−</button>
-            </div>
+          ${
+            product.inStock === false
+              ? `<a href="tel:${escapeHtml(phoneRaw)}" class="btn-modal-add btn-out-of-stock" style="text-align:center;">
+                  <span>ناموجود — استعلام تلفنی (${escapeHtml(phoneDisp)})</span>
+                </a>`
+              : `<div class="product-modal__actions-row">
+                  <div class="qty-stepper" aria-label="تعداد سفارش">
+                    <button type="button" id="modal-qty-inc" aria-label="افزایش تعداد">+</button>
+                    <span id="modal-qty-value">۱</span>
+                    <button type="button" id="modal-qty-dec" aria-label="کاهش تعداد">−</button>
+                  </div>
 
-            <button type="button" class="btn-modal-add" id="modal-add-to-cart-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="width:19px;height:19px;" aria-hidden="true">
-                <circle cx="9" cy="21" r="1.5"/>
-                <circle cx="19" cy="21" r="1.5"/>
-                <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
-              </svg>
-              <span>افزودن به سبد خرید</span>
-            </button>
-          </div>
+                  <button type="button" class="btn-modal-add" id="modal-add-to-cart-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="width:19px;height:19px;" aria-hidden="true">
+                      <circle cx="9" cy="21" r="1.5"/>
+                      <circle cx="19" cy="21" r="1.5"/>
+                      <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
+                    </svg>
+                    <span>افزودن به سبد خرید</span>
+                  </button>
+                </div>`
+          }
 
-          <a href="tel:09143525501" class="btn-modal-call">
+          <a href="tel:${escapeHtml(phoneRaw)}" class="btn-modal-call">
             <span>مشاوره تلفنی درباره این قطعه:</span>
-            <span class="ltr-inline">۰۹۱۴۳۵۲۵۵۰۱</span>
+            <span class="ltr-inline">${escapeHtml(phoneDisp)}</span>
           </a>
         </div>
       </div>
@@ -1255,8 +1270,205 @@
     });
   }
 
+  // همگام‌سازی کامل تمام بخش‌های سایت با تنظیمات ذخیره‌شده در پنل مدیریت
+  function hydrateStoreConfig() {
+    if (!config) return;
+
+    const storeName = config.name || "لوازم یدکی محمدرضا";
+    const phoneRaw = config.phoneRaw || "09143525501";
+    const phoneDisp = toPersianDigits(config.phoneDisplay || phoneRaw);
+    const tgUrl = config.telegramUrl || "https://t.me/+989147008247";
+    const tgDisp = toPersianDigits(config.telegramPhoneDisplay || config.telegramPhoneRaw || "۰۹۱۴۷۰۰۸۲۴۷");
+    const igUrl = config.instagramUrl || "https://instagram.com/mohammadreza.yadak";
+    const igHandle = config.instagramHandle || "@mohammadreza.yadak";
+
+    // نوار اطلاعیه ویژه
+    const annBar = document.getElementById("announcement-bar");
+    const annText = document.getElementById("announcement-bar-text");
+    if (annBar && annText) {
+      if (config.announcementEnabled && config.announcementText) {
+        annText.textContent = toPersianDigits(config.announcementText);
+        annBar.hidden = false;
+      } else {
+        annBar.hidden = true;
+      }
+    }
+
+    // عنوان تب مرورگر
+    if (config.name) {
+      document.title = `${storeName} | ${config.tagline || "تامین تخصصی قطعات اصلی خودرو"}`;
+    }
+
+    // لوگوها، نام فروشگاه و شعار در هدر و فوتر
+    document.querySelectorAll(".brand-logo__img").forEach((img) => {
+      if (config.logoImage) img.src = config.logoImage;
+      img.alt = `لوگوی ${storeName}`;
+    });
+    const headerTitle = document.querySelector("#brand-home-link .brand-logo__title");
+    const headerSub = document.querySelector("#brand-home-link .brand-logo__subtitle");
+    if (headerTitle) headerTitle.textContent = storeName;
+    if (headerSub && config.tagline) headerSub.textContent = config.tagline;
+
+    const footerTitle = document.querySelector(".brand-logo--footer .brand-logo__title");
+    const footerSub = document.querySelector(".brand-logo--footer .brand-logo__subtitle");
+    const footerAboutDesc = document.querySelector(".footer-about__desc");
+    if (footerTitle) footerTitle.textContent = storeName;
+    if (footerSub && config.footerSubtitle) footerSub.textContent = config.footerSubtitle;
+    if (footerAboutDesc && config.footerAbout) footerAboutDesc.textContent = config.footerAbout;
+
+    // نوار بالایی (آدرس و ساعات کاری)
+    const topBarSpans = document.querySelectorAll(".top-bar__info .top-bar__item > span");
+    if (topBarSpans[0] && config.address) topBarSpans[0].textContent = config.address;
+    if (topBarSpans[1] && config.workingHours) topBarSpans[1].textContent = toPersianDigits(config.workingHours);
+
+    // لینک‌های تماس، تلگرام و اینستاگرام در سراسر صفحه
+    const headerCall = document.getElementById("header-call-btn");
+    if (headerCall) {
+      headerCall.href = `tel:${phoneRaw}`;
+      const numEl = headerCall.querySelector(".btn-call-header__number");
+      if (numEl) numEl.textContent = phoneDisp;
+    }
+
+    const cartCall = document.getElementById("cart-direct-call-btn");
+    if (cartCall) cartCall.href = `tel:${phoneRaw}`;
+
+    const floatPhone = document.getElementById("floating-phone-link");
+    if (floatPhone) {
+      floatPhone.href = `tel:${phoneRaw}`;
+      const numSpan = floatPhone.querySelector(".ltr-inline");
+      if (numSpan) numSpan.textContent = phoneDisp;
+    }
+
+    const floatTg = document.getElementById("floating-telegram-link");
+    if (floatTg) floatTg.href = tgUrl;
+    const topTg = document.getElementById("topbar-telegram-link");
+    if (topTg) topTg.href = tgUrl;
+    const topIg = document.getElementById("topbar-instagram-link");
+    if (topIg) topIg.href = igUrl;
+
+    // بخش هیرو (متون و بنر)
+    const eyebrowSpan = document.querySelector(".hero-eyebrow > span:last-child");
+    if (eyebrowSpan && config.heroEyebrow) eyebrowSpan.textContent = config.heroEyebrow;
+
+    const heroTitle = document.getElementById("hero-main-heading");
+    if (heroTitle && (config.heroTitleStart || config.heroTitleHighlight || config.heroTitleEnd)) {
+      heroTitle.innerHTML = `
+        ${escapeHtml(config.heroTitleStart || "")}
+        <span class="hero-title__highlight">${escapeHtml(config.heroTitleHighlight || "")}</span>
+        ${escapeHtml(config.heroTitleEnd || "")}
+      `;
+    }
+
+    const heroSub = document.querySelector(".hero-subtitle");
+    if (heroSub && config.heroSubtitle) heroSub.textContent = config.heroSubtitle;
+
+    if (els.heroBannerImg && config.heroBannerImage) {
+      els.heroBannerImg.src = config.heroBannerImage;
+    }
+
+    const overlayTitle = document.querySelector(".hero-overlay-stat__title");
+    const overlaySub = document.querySelector(".hero-overlay-stat__sub");
+    if (overlayTitle && config.heroOverlayTitle) overlayTitle.textContent = config.heroOverlayTitle;
+    if (overlaySub) {
+      overlaySub.innerHTML = `مشاوره مستقیم فنی پیش از خرید: <span class="ltr-inline">${escapeHtml(phoneDisp)}</span>`;
+    }
+
+    // کارت‌های ضمانت و اعتماد
+    if (Array.isArray(config.trustItems) && config.trustItems.length > 0) {
+      const trustCards = document.querySelectorAll(".trust-section .trust-card");
+      config.trustItems.forEach((item, idx) => {
+        const card = trustCards[idx];
+        if (!card) return;
+        const tEl = card.querySelector(".trust-card__title");
+        const dEl = card.querySelector(".trust-card__desc");
+        if (tEl && item.title) tEl.textContent = item.title;
+        if (dEl && item.desc) dEl.textContent = item.desc;
+      });
+    }
+
+    // فوتر (اطلاعات تماس و کپی‌رایت)
+    const footerContactItems = document.querySelectorAll(".footer-contact-list .footer-contact-item");
+    if (footerContactItems[0]) {
+      const st = footerContactItems[0].querySelector("strong");
+      if (st) st.textContent = storeName;
+    }
+    if (footerContactItems[1] && config.address) {
+      const st = footerContactItems[1].querySelector("strong");
+      if (st) st.textContent = config.address;
+    }
+    if (footerContactItems[2]) {
+      const a = footerContactItems[2].querySelector("a");
+      if (a) {
+        a.href = `tel:${phoneRaw}`;
+        a.textContent = phoneDisp;
+      }
+    }
+    if (footerContactItems[3]) {
+      const a = footerContactItems[3].querySelector("a");
+      if (a) {
+        a.href = tgUrl;
+        a.textContent = tgDisp;
+      }
+    }
+    if (footerContactItems[4]) {
+      const a = footerContactItems[4].querySelector("a");
+      if (a) {
+        a.href = igUrl;
+        a.textContent = igHandle;
+      }
+    }
+
+    const copyText = document.getElementById("footer-copyright-text");
+    if (copyText) copyText.textContent = `تمامی حقوق برای فروشگاه «${storeName}» محفوظ است.`;
+    const endTag = document.getElementById("footer-tagline-end");
+    if (endTag && config.address) endTag.textContent = `${config.address} — عرضه قطعات اصلی خودرو`;
+
+    // بروزرسانی لیست خودروها در فرم جستجوگر هیرو
+    if (els.finderVehicleSelect && vehicles.length > 0) {
+      const currentVal = els.finderVehicleSelect.value || "all";
+      els.finderVehicleSelect.innerHTML =
+        `<option value="all">همه خودروها</option>` +
+        vehicles
+          .map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.finderLabel || v.name)}</option>`)
+          .join("");
+      els.finderVehicleSelect.value = currentVal;
+    }
+  }
+
+  async function tryLoadFreshStoreData() {
+    if (!window.location.search.includes("fresh=")) return;
+    try {
+      const res = await fetch(`./products.js?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const txt = await res.text();
+      const startMarker = "/* __STORE_DATA_JSON_START__ */";
+      const endMarker = "/* __STORE_DATA_JSON_END__ */";
+      const sIdx = txt.indexOf(startMarker);
+      const eIdx = txt.indexOf(endMarker);
+      if (sIdx === -1 || eIdx === -1) return;
+      const block = txt
+        .slice(sIdx + startMarker.length, eIdx)
+        .trim()
+        .replace(/^const\s+__STORE_DATA__\s*=\s*/, "")
+        .replace(/;\s*$/, "");
+      const parsed = JSON.parse(block);
+      if (parsed && typeof parsed === "object") {
+        config = parsed.config || config;
+        vehicles = Array.isArray(parsed.vehicles) ? parsed.vehicles : vehicles;
+        categories = Array.isArray(parsed.categories) ? parsed.categories : categories;
+        finderGroups = Array.isArray(parsed.finderGroups) ? parsed.finderGroups : finderGroups;
+        products = Array.isArray(parsed.products) ? parsed.products : products;
+        tips = Array.isArray(parsed.tips) ? parsed.tips : tips;
+      }
+    } catch (_err) {
+      // ادامه با داده‌های بارگذاری‌شده اولیه
+    }
+  }
+
   // راه‌اندازی اولیه
-  function init() {
+  async function init() {
+    await tryLoadFreshStoreData();
+    hydrateStoreConfig();
     initHeaderCategories();
     syncFilterControls();
     renderCatalog();

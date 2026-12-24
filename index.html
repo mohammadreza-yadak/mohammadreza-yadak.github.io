@@ -13,6 +13,11 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- نوار اطلاعیه ویژه بالای سایت (قابل فعال‌سازی از پنل مدیریت) -->
+  <div class="announcement-bar" id="announcement-bar" hidden>
+    <div class="container announcement-bar__inner" id="announcement-bar-text"></div>
+  </div>
+
   <!-- ۱. نوار اطلاعات بالایی -->
   <div class="top-bar">
     <div class="container top-bar__inner">
@@ -452,9 +457,12 @@
     </div>
 
     <div class="footer-bottom">
-      <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
-        <span>تمامی حقوق برای فروشگاه «لوازم یدکی محمدرضا» محفوظ است.</span>
-        <span>خلخال، جاده سنتو — عرضه قطعات اصلی خودرو</span>
+      <div class="container footer-bottom__inner">
+        <span id="footer-copyright-text">تمامی حقوق برای فروشگاه «لوازم یدکی محمدرضا» محفوظ است.</span>
+        <div class="footer-bottom__end">
+          <span id="footer-tagline-end">خلخال، جاده سنتو — عرضه قطعات اصلی خودرو</span>
+          <a href="./admin.html" class="footer-admin-link" id="footer-admin-link">پنل مدیریت</a>
+        </div>
       </div>
     </div>
   </footer>
