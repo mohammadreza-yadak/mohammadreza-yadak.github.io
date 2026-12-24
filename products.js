@@ -17,16 +17,16 @@ const __STORE_DATA__ = {
     "telegramUrl": "https://t.me/+989147008247",
     "instagramHandle": "@mohammadreza.yadak",
     "instagramUrl": "https://instagram.com/mohammadreza.yadak",
-    "workingHours": "شنبه تا پنج‌شنبه — ۸ صبح تا ۸ شب",
+    "workingHours": "شنبه تا پنج‌شنبه — ۱۰ صبح تا ۸ شب",
     "logoImage": "./assets/images/store-logo.png",
     "heroBannerImage": "./assets/images/hero-banner.jpg",
-    "heroEyebrow": "پخش و فروش تخصصی قطعات یدکی در خلخال، جاده سنتو",
-    "heroTitleStart": "قطعات اصلی خودروهای داخلی،",
+    "heroEyebrow": "فروش تخصصی قطعات یدکی در خلخال، جاده سنتو",
+    "heroTitleStart": "قطعات اصلی خودروهای داخلی",
     "heroTitleHighlight": "قیمت منصفانه",
     "heroTitleEnd": "و تامین سریع برای رانندگان و تعمیرکاران",
-    "heroSubtitle": "مجموعه کامل لوازم موتوری، سنسور و برق، لنت و جلوبندی، فیلترها، روغن موتور، ضدیخ، گریس نسوز و چسب‌های صنعتی برای خودروهای پراید، پژو، سمند، نیسان و پیکان با ضمانت سلامت و مشاوره فنی رایگان.",
+    "heroSubtitle": "مجموعه کامل لوازم موتوری، سنسور و برق، لنت ، فیلترها، روغن موتور، ضدیخ، گریس نسوز و چسب‌های صنعتی برای خودروهای پراید، پژو، سمند، نیسان و پیکان با ضمانت سلامت و مشاوره فنی رایگان.",
     "heroOverlayTitle": "تضمین اصالت و سلامت کالا",
-    "announcementEnabled": false,
+    "announcementEnabled": true,
     "announcementText": "فروش ویژه فصل: انواع ضدیخ پایه آلی، روغن موتور و قطعات مصرفی با قیمت منصفانه موجود است!",
     "trustItems": [
       {
@@ -58,8 +58,8 @@ const __STORE_DATA__ = {
     {
       "id": "peugeot",
       "name": "پژو",
-      "finderLabel": "پژو (۴۰۵ / ۲۰۶ / پارس)",
-      "subtitle": "پژو ۴۰۵، ۲۰۶، پارس و روآ",
+      "finderLabel": "پژو (۴۰۵ / پارس)",
+      "subtitle": "پژو ۴۰۵، پارس و روآ",
       "badge": "تنوع کامل"
     },
     {
@@ -123,9 +123,9 @@ const __STORE_DATA__ = {
     },
     {
       "id": "brakes-suspension",
-      "title": "سیستم ترمز و جلوبندی",
-      "shortTitle": "ترمز، کلاچ و جلوبندی",
-      "description": "لنت ترمز بدون آزبست، کیت کامل دیسک و صفحه کلاچ و قطعات جلوبندی",
+      "title": "سیستم ترمز ",
+      "shortTitle": "ترمز، کلاچ ",
+      "description": "لنت ترمز بدون آزبست، کیت کامل دیسک و صفحه کلاچ ",
       "icon": "brake"
     },
     {
