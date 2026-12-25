@@ -336,6 +336,13 @@ const __STORE_DATA__ = {
       "description": "سنسور اکسیژن، فشنگی دمای آب، وایر شمع سیلیکونی و قطعات برقی",
       "icon": "sensor",
       "customImage": ""
+    },
+    {
+      "id": "cat-1798205662461",
+      "title": "گیربکس",
+      "shortTitle": "بدنه و چراغ",
+      "description": "چراغ جلو و عقب، آینه، سپر و لوازم جانبی خودرو",
+      "icon": "engine"
     }
   ],
   "finderGroups": [
@@ -348,7 +355,8 @@ const __STORE_DATA__ = {
         "adhesives-chemicals",
         "consumables-filters",
         "brakes-suspension",
-        "electrical-sensors"
+        "electrical-sensors",
+        "cat-1798205662461"
       ]
     },
     {
@@ -396,7 +404,7 @@ const __STORE_DATA__ = {
       "id": "part-1798205526550",
       "code": "م‌ر-جدید",
       "title": "کاسه نمد جلوی گیربکس نیسان (تتراد)",
-      "category": "engine-fuel",
+      "category": "cat-1798205662461",
       "brand": "تتراد",
       "price": 950000,
       "inStock": true,
