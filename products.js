@@ -164,13 +164,41 @@ const __STORE_DATA__ = {
       "footerEndTagline": "خلخال، جاده سنتو — عرضه قطعات اصلی خودرو"
     },
     "footerLinks": [
-      { "label": "لوازم یدکی پراید", "filterType": "vehicle", "targetId": "pride" },
-      { "label": "لوازم یدکی پژو ۴۰۵، ۲۰۶ و پارس", "filterType": "vehicle", "targetId": "peugeot" },
-      { "label": "لوازم یدکی سمند", "filterType": "vehicle", "targetId": "samand" },
-      { "label": "لوازم یدکی نیسان زامیاد", "filterType": "vehicle", "targetId": "nissan" },
-      { "label": "لوازم یدکی پیکان", "filterType": "vehicle", "targetId": "paykan" },
-      { "label": "روغن موتور، ضدیخ و گریس نسوز", "filterType": "category", "targetId": "oils-fluids" },
-      { "label": "چسب واشرساز، ۱۲۳ و اسپری‌ها", "filterType": "category", "targetId": "adhesives-chemicals" }
+      {
+        "label": "لوازم یدکی پراید",
+        "filterType": "vehicle",
+        "targetId": "pride"
+      },
+      {
+        "label": "لوازم یدکی پژو ۴۰۵، ۲۰۶ و پارس",
+        "filterType": "vehicle",
+        "targetId": "peugeot"
+      },
+      {
+        "label": "لوازم یدکی سمند",
+        "filterType": "vehicle",
+        "targetId": "samand"
+      },
+      {
+        "label": "لوازم یدکی نیسان زامیاد",
+        "filterType": "vehicle",
+        "targetId": "nissan"
+      },
+      {
+        "label": "لوازم یدکی پیکان",
+        "filterType": "vehicle",
+        "targetId": "paykan"
+      },
+      {
+        "label": "روغن موتور، ضدیخ و گریس نسوز",
+        "filterType": "category",
+        "targetId": "oils-fluids"
+      },
+      {
+        "label": "چسب واشرساز، ۱۲۳ و اسپری‌ها",
+        "filterType": "category",
+        "targetId": "adhesives-chemicals"
+      }
     ],
     "payment": {
       "shippingNote": "تحویل حضوری در خلخال (جاده سنتو) رایگان — ارسال سریع به سراسر کشور",
@@ -364,6 +392,32 @@ const __STORE_DATA__ = {
     }
   ],
   "products": [
+    {
+      "id": "part-1798205214066",
+      "code": "م‌ر-جدید",
+      "title": "کیت دیسک و صفحه نیسان دیزل FAW با بلبرینگ",
+      "category": "engine-fuel",
+      "brand": "FAW",
+      "price": 33000000,
+      "inStock": true,
+      "stockLabel": "موجود در انبار",
+      "featuredBadge": "ضمانت اصالت",
+      "image": "./assets/images/part-1798205050646.jpg",
+      "vehicles": [
+        "nissan"
+      ],
+      "compatibilityLabels": [
+        "نیسان دیزل"
+      ],
+      "shortDesc": "کیت دیسک و صفحه با بلبرینگ، انتقال گشتاور موتور به گیربکس و قطع‌ووصل نرم کلاچ را در نیسان دیزل ممکن می‌کند.",
+      "fullDesc": "پیش از مونتاژ، سطح فلایویل و هزارخاری شفت گیربکس را تمیز کرده و کیت را با سنتر دقیق ببندید",
+      "specs": [
+        {
+          "label": "ضمانت",
+          "value": "اصالت و سلامت فیزیکی کالا"
+        }
+      ]
+    },
     {
       "id": "oxygen-sensor-peugeot-samand",
       "code": "م‌ر-۱۰۱",
