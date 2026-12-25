@@ -13,6 +13,11 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- نوار پیشرفت اسکرول صفحه -->
+  <div class="scroll-progress-track" id="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+  </div>
+
   <!-- نوار اطلاعیه ویژه بالای سایت (قابل فعال‌سازی از پنل مدیریت) -->
   <div class="announcement-bar" id="announcement-bar" hidden>
     <div class="container announcement-bar__inner" id="announcement-bar-text"></div>
@@ -39,11 +44,11 @@
       </div>
       <div class="top-bar__socials">
         <a href="https://t.me/+989147008247" target="_blank" rel="noopener noreferrer" class="top-bar__link" id="topbar-telegram-link">
-          <span>سفارش تلگرامی</span>
+          <span id="topbar-telegram-text">سفارش تلگرامی</span>
         </a>
         <span aria-hidden="true">|</span>
         <a href="https://instagram.com/mohammadreza.yadak" target="_blank" rel="noopener noreferrer" class="top-bar__link" id="topbar-instagram-link">
-          <span>اینستاگرام</span>
+          <span id="topbar-instagram-text">اینستاگرام</span>
         </a>
       </div>
     </div>
@@ -96,19 +101,23 @@
       <!-- دکمه‌های تماس سریع و سبد خرید -->
       <div class="header-actions">
         <a href="tel:09143525501" class="btn-call-header" id="header-call-btn" aria-label="تماس تلفنی با فروشگاه">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/>
-          </svg>
+          <span class="btn-icon-slot" id="header-call-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/>
+            </svg>
+          </span>
           <span class="btn-call-header__number ltr-inline">۰۹۱۴۳۵۲۵۵۰۱</span>
           <span class="btn-call-header__short">تماس</span>
         </a>
 
         <button type="button" class="btn-cart-header" id="open-cart-btn" aria-label="مشاهده سبد خرید">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="9" cy="21" r="1.5"/>
-            <circle cx="19" cy="21" r="1.5"/>
-            <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
-          </svg>
+          <span class="btn-icon-slot" id="header-cart-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1.5"/>
+              <circle cx="19" cy="21" r="1.5"/>
+              <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
+            </svg>
+          </span>
           <span class="btn-cart-header__label">سبد خرید</span>
           <span class="cart-badge" id="header-cart-badge">۰</span>
         </button>
@@ -143,14 +152,14 @@
                   <circle cx="6.5" cy="16.5" r="2.5"/>
                   <circle cx="16.5" cy="16.5" r="2.5"/>
                 </svg>
-                <span>جستجوی سریع قطعه بر اساس خودرو</span>
+                <span id="finder-box-title-text">جستجوی سریع قطعه بر اساس خودرو</span>
               </h2>
-              <span class="part-finder-card__hint">انتخاب خودرو و نوع قطعه</span>
+              <span class="part-finder-card__hint" id="finder-box-hint">انتخاب خودرو و نوع قطعه</span>
             </div>
 
             <form class="part-finder-form" id="part-finder-form">
               <div class="finder-field">
-                <label for="finder-vehicle-select" class="finder-field__label">نوع خودرو</label>
+                <label for="finder-vehicle-select" class="finder-field__label" id="finder-vehicle-label">نوع خودرو</label>
                 <div class="finder-select-wrap">
                   <select id="finder-vehicle-select" class="finder-select">
                     <option value="all">همه خودروها</option>
@@ -168,7 +177,7 @@
               </div>
 
               <div class="finder-field">
-                <label for="finder-category-select" class="finder-field__label">دسته‌بندی قطعه</label>
+                <label for="finder-category-select" class="finder-field__label" id="finder-category-label">دسته‌بندی قطعه</label>
                 <div class="finder-select-wrap">
                   <select id="finder-category-select" class="finder-select">
                     <option value="all">همه دسته‌ها</option>
@@ -228,7 +237,7 @@
         <div class="section-header">
           <div class="section-title-group">
             <h2 class="section-title" id="vehicles-strip-heading">انتخاب سریع بر اساس خودرو</h2>
-            <p class="section-desc">با کلیک روی خودروی خود، تمامی قطعات و روانکارهای سازگار با آن را ببینید</p>
+            <p class="section-desc" id="vehicles-strip-desc">با کلیک روی خودروی خود، تمامی قطعات و روانکارهای سازگار با آن را ببینید</p>
           </div>
         </div>
         <div class="vehicles-grid" id="vehicles-quick-strip"></div>
@@ -241,7 +250,7 @@
         <div class="section-header">
           <div class="section-title-group">
             <h2 class="section-title" id="categories-heading">دسته‌بندی قطعات و ملزومات خودرو</h2>
-            <p class="section-desc">تامین یکجای قطعات فنی، لوازم مصرفی، روغن موتور و چسب‌های تخصصی</p>
+            <p class="section-desc" id="categories-desc">تامین یکجای قطعات فنی، لوازم مصرفی، روغن موتور و چسب‌های تخصصی</p>
           </div>
         </div>
         <div class="categories-grid" id="featured-categories-grid"></div>
@@ -254,7 +263,7 @@
         <div class="section-header">
           <div class="section-title-group">
             <h2 class="section-title" id="catalog-heading">فهرست موجودی و قیمت قطعات</h2>
-            <p class="section-desc">برای مشاهده مشخصات کامل فنی روی هر محصول کلیک کنید یا مستقیماً به سبد سفارش بیفزایید</p>
+            <p class="section-desc" id="catalog-desc">برای مشاهده مشخصات کامل فنی روی هر محصول کلیک کنید یا مستقیماً به سبد سفارش بیفزایید</p>
           </div>
         </div>
 
@@ -263,11 +272,11 @@
           <div class="catalog-toolbar__top">
             <div class="catalog-count" id="catalog-results-count">نمایش <strong>۱۹</strong> قلم کالا</div>
             <div class="catalog-sort-wrap">
-              <label for="catalog-sort-select" class="catalog-sort-label">مرتب‌سازی:</label>
+              <label for="catalog-sort-select" class="catalog-sort-label" id="catalog-sort-label">مرتب‌سازی:</label>
               <select id="catalog-sort-select" class="catalog-sort-select">
-                <option value="featured">پیشنهادی فروشگاه</option>
-                <option value="price-asc">ارزان‌ترین به گران‌ترین</option>
-                <option value="price-desc">گران‌ترین به ارزان‌ترین</option>
+                <option value="featured" id="sort-opt-featured">پیشنهادی فروشگاه</option>
+                <option value="price-asc" id="sort-opt-asc">ارزان‌ترین به گران‌ترین</option>
+                <option value="price-desc" id="sort-opt-desc">گران‌ترین به ارزان‌ترین</option>
               </select>
             </div>
           </div>
@@ -285,13 +294,13 @@
               <path d="m20 20-3.5-3.5"/>
             </svg>
           </div>
-          <h3 class="empty-catalog-state__title">قطعه‌ای با این مشخصات در فیلتر فعلی پیدا نشد</h3>
-          <p class="empty-catalog-state__desc">
+          <h3 class="empty-catalog-state__title" id="empty-catalog-title">قطعه‌ای با این مشخصات در فیلتر فعلی پیدا نشد</h3>
+          <p class="empty-catalog-state__desc" id="empty-catalog-desc">
             بسیاری از قطعات کمیاب و خرده‌ریزهای موتوری و برقی در انبار فروشگاه موجود است. فیلترها را پاک کنید یا برای استعلام فوری موجودی تماس بگیرید.
           </p>
           <div class="empty-catalog-state__actions">
             <button type="button" class="btn-add-cart" id="empty-reset-filters-btn">نمایش همه محصولات فروشگاه</button>
-            <a href="tel:09143525501" class="btn-details">استعلام تلفنی: <span class="ltr-inline">۰۹۱۴۳۵۲۵۵۰۱</span></a>
+            <a href="tel:09143525501" class="btn-details" id="empty-call-btn"><span id="empty-call-btn-prefix">استعلام تلفنی:</span> <span class="ltr-inline" id="empty-call-btn-num">۰۹۱۴۳۵۲۵۵۰۱</span></a>
           </div>
         </div>
       </div>
@@ -361,7 +370,7 @@
         <div class="section-header">
           <div class="section-title-group">
             <h2 class="section-title" id="tips-heading">نکات فنی و نگهداری خودرو</h2>
-            <p class="section-desc">توصیه‌های کاربردی برای افزایش عمر موتور، کاهش مصرف سوخت و تعمیرات اصولی</p>
+            <p class="section-desc" id="tips-desc">توصیه‌های کاربردی برای افزایش عمر موتور، کاهش مصرف سوخت و تعمیرات اصولی</p>
           </div>
         </div>
         <div class="tips-grid" id="automotive-tips-grid"></div>
@@ -388,7 +397,7 @@
       </div>
 
       <div>
-        <h3 class="footer-heading">دسترسی سریع به قطعات</h3>
+        <h3 class="footer-heading" id="footer-quick-heading">دسترسی سریع به قطعات</h3>
         <ul class="footer-links" id="footer-quick-links">
           <li><button type="button" data-filter-vehicle="pride">لوازم یدکی پراید</button></li>
           <li><button type="button" data-filter-vehicle="peugeot">لوازم یدکی پژو ۴۰۵، ۲۰۶ و پارس</button></li>
@@ -401,7 +410,7 @@
       </div>
 
       <div>
-        <h3 class="footer-heading">اطلاعات تماس و نشانی فروشگاه</h3>
+        <h3 class="footer-heading" id="footer-contact-heading">اطلاعات تماس و نشانی فروشگاه</h3>
         <ul class="footer-contact-list">
           <li class="footer-contact-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -471,7 +480,7 @@
   <div class="modal-backdrop" id="product-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-product-title" aria-hidden="true">
     <div class="product-modal">
       <div class="product-modal__header">
-        <span class="product-modal__header-title">مشخصات فنی و بررسی قطعه</span>
+        <span class="product-modal__header-title" id="product-modal-header-title">مشخصات فنی و بررسی قطعه</span>
         <button type="button" class="btn-icon-close" id="close-product-modal-btn" aria-label="بستن پنجره مشخصات محصول">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <path d="M18 6 6 18M6 6l12 12"/>
@@ -492,7 +501,7 @@
           <circle cx="19" cy="21" r="1.5"/>
           <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
         </svg>
-        <span>سبد سفارش قطعات</span>
+        <span id="cart-drawer-title-text">سبد سفارش قطعات</span>
       </h2>
       <div class="cart-drawer__header-actions">
         <button type="button" class="btn-clear-cart" id="clear-cart-btn" hidden>خالی کردن سبد</button>
@@ -514,8 +523,8 @@
             <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
           </svg>
         </div>
-        <h3 style="font-size:16px;font-weight:800;color:var(--slate-900);">سبد خرید شما فعلاً خالی است</h3>
-        <p style="font-size:13.5px;color:var(--slate-600);max-width:290px;">
+        <h3 id="empty-cart-title" style="font-size:16px;font-weight:800;color:var(--slate-900);">سبد خرید شما فعلاً خالی است</h3>
+        <p id="empty-cart-desc" style="font-size:13.5px;color:var(--slate-600);max-width:290px;">
           قطعات، روغن موتور یا ملزومات موردنیاز خود را از کاتالوگ انتخاب کنید تا فاکتور سفارش شما آماده ارسال شود.
         </p>
         <button type="button" class="btn-add-cart" id="cart-browse-btn" style="margin-top:6px;padding-inline:20px;">
@@ -528,7 +537,7 @@
 
       <!-- فرم مشخصات مشتری -->
       <div class="cart-customer-form" id="cart-customer-form" hidden>
-        <h3 class="cart-customer-form__title">مشخصات خریدار و نحوه تحویل</h3>
+        <h3 class="cart-customer-form__title" id="customer-form-title">مشخصات خریدار و نحوه تحویل</h3>
         <div class="cart-input-group">
           <label for="customer-name-input">نام و نام خانوادگی</label>
           <input type="text" id="customer-name-input" placeholder="مثلاً: علی رضایی" />
@@ -557,8 +566,8 @@
         <span><strong id="cart-shipping-fee-val">۰</strong> تومان</span>
       </div>
       <div class="cart-total-row">
-        <span class="cart-total-label">مبلغ قابل پرداخت (<span id="cart-total-qty">۰</span> قلم):</span>
-        <span class="cart-total-amount"><span id="cart-total-price">۰</span> <small style="font-size:13px;font-weight:700;color:var(--slate-600);">تومان</small></span>
+        <span class="cart-total-label"><span id="cart-total-label-prefix">مبلغ قابل پرداخت</span> (<span id="cart-total-qty">۰</span> قلم):</span>
+        <span class="cart-total-amount"><span id="cart-total-price">۰</span> <small id="cart-currency-label" style="font-size:13px;font-weight:700;color:var(--slate-600);">تومان</small></span>
       </div>
 
       <!-- ۱. دکمه پرداخت آنلاین درگاه بانکی شاپرک -->
@@ -575,17 +584,21 @@
       <!-- ۲. دکمه پرداخت کارت‌به‌کارت + پیامک -->
       <div class="cart-secondary-actions" id="cart-alt-pay-row">
         <button type="button" class="btn-card-pay" id="card-to-card-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-            <rect x="2" y="5" width="20" height="14" rx="2"/>
-            <path d="M6 15h4"/>
-          </svg>
+          <span class="btn-icon-slot" id="card-to-card-btn-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <path d="M6 15h4"/>
+            </svg>
+          </span>
           <span id="card-to-card-btn-label">پرداخت کارت‌به‌کارت</span>
         </button>
 
         <a href="sms:09143525501" class="btn-sms-order" id="sms-checkout-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>
-          </svg>
+          <span class="btn-icon-slot" id="sms-checkout-btn-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>
+            </svg>
+          </span>
           <span id="sms-checkout-btn-label">سفارش با پیامک</span>
         </a>
       </div>
@@ -598,27 +611,33 @@
         class="btn-telegram-order"
         id="telegram-checkout-btn"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-          <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
-          <path d="M22 2 11 13"/>
-        </svg>
+        <span class="btn-icon-slot" id="telegram-checkout-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
+            <path d="M22 2 11 13"/>
+          </svg>
+        </span>
         <span id="telegram-checkout-btn-label">ثبت و ارسال سفارش در تلگرام</span>
       </a>
 
       <!-- ۴. کپی متن فاکتور و تماس مستقیم -->
       <div class="cart-secondary-actions">
         <button type="button" class="btn-copy-order" id="copy-order-text-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
+          <span class="btn-icon-slot" id="copy-order-btn-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </span>
           <span id="copy-order-btn-label">کپی متن سفارش</span>
         </button>
 
         <a href="tel:09143525501" class="btn-direct-call" id="cart-direct-call-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/>
-          </svg>
+          <span class="btn-icon-slot" id="cart-direct-call-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/>
+            </svg>
+          </span>
           <span id="cart-direct-call-label">تماس مستقیم برای سفارش</span>
         </a>
       </div>
@@ -648,13 +667,13 @@
           <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
           <path d="M22 2 11 13"/>
         </svg>
-        <span>پیام و سفارش در تلگرام</span>
+        <span id="floating-telegram-label">پیام و سفارش در تلگرام</span>
       </a>
       <a href="tel:09143525501" class="floating-action-pill floating-action-pill--phone" id="floating-phone-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/>
         </svg>
-        <span>مشاوره تلفنی: <span class="ltr-inline">۰۹۱۴۳۵۲۵۵۰۱</span></span>
+        <span><span id="floating-phone-prefix">مشاوره تلفنی:</span> <span class="ltr-inline" id="floating-phone-num">۰۹۱۴۳۵۲۵۵۰۱</span></span>
       </a>
     </div>
 

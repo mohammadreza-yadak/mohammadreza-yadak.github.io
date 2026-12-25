@@ -3199,3 +3199,222 @@ body.floating-pos-right .floating-contact {
 .tracking-box input:focus {
   border-color: var(--amber-600);
 }
+
+/* ==========================================================================
+   ۱۳. رنگ‌های اختصاصی دکمه‌ها و سیستم انیمیشن‌های اسکرول، جابه‌جایی و کلیک
+   ========================================================================== */
+:root {
+  --secondary-btn-bg: #F1F5F9;
+  --secondary-btn-text: #1E293B;
+  --online-pay-color: #16A34A;
+  --telegram-btn-color: #0284C7;
+}
+
+.btn-details {
+  background-color: var(--secondary-btn-bg);
+  color: var(--secondary-btn-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-online-pay {
+  background: var(--online-pay-color);
+}
+
+.btn-telegram-order {
+  background-color: var(--telegram-btn-color);
+}
+
+/* ۱. نوار پیشرفت اسکرول در بالاترین نقطه صفحه (RTL از راست به چپ) */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 3.5px;
+  z-index: 260;
+  background: transparent;
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber-400), var(--amber-600));
+  transform: scaleX(0);
+  transform-origin: right center;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+  will-change: transform;
+}
+
+/* ۲. سایه و عمق پویای هدر چسبان هنگام اسکرول */
+.site-header {
+  transition: box-shadow 260ms ease, background-color 260ms ease, border-color 260ms ease;
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 14px 32px -8px rgba(9, 14, 26, 0.42);
+}
+
+/* ۳. انیمیشن ورود نرم و مرحله‌ای هنگام اسکرول (Scroll Reveal) */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.985);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+  transition-delay: calc(var(--stagger-idx, 0) * 55ms);
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+body.anim-subtle .reveal-on-scroll {
+  transform: translate3d(0, 10px, 0);
+  transition-duration: 360ms;
+  transition-delay: calc(var(--stagger-idx, 0) * 30ms);
+}
+
+body.anim-subtle .reveal-on-scroll.is-revealed {
+  transform: translate3d(0, 0, 0);
+}
+
+body.anim-none .reveal-on-scroll,
+body.anim-none .reveal-on-scroll.is-revealed {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ۴. انیمیشن جابه‌جایی کارت‌ها هنگام فیلتر کردن خودرو یا دسته‌بندی */
+@keyframes filterCardPop {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.product-card.filter-pop {
+  animation: filterCardPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger-idx, 0) * 35ms);
+}
+
+/* ۵. حرکت شناور لطیف روی کارت ضمانت بنر اصلی */
+@keyframes heroCardFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+body.anim-rich .hero-visual__overlay-card {
+  animation: heroCardFloat 4.6s ease-in-out infinite;
+}
+
+/* ۶. حس فشردن فنری و موج نورانی کلیک (Click Ripple & Tactile Press) */
+.ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.12) 60%, transparent 75%);
+  transform: scale(0);
+  animation: clickRippleWave 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.vehicle-pill-card .click-ripple,
+.category-card .click-ripple,
+.btn-details .click-ripple,
+.btn-card-pay .click-ripple,
+.btn-sms-order .click-ripple,
+.btn-copy-order .click-ripple {
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.24) 0%, rgba(234, 88, 12, 0.06) 65%, transparent 80%);
+}
+
+@keyframes clickRippleWave {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+body:not(.anim-none) .btn-add-cart:active,
+body:not(.anim-none) .btn-details:active,
+body:not(.anim-none) .btn-finder-submit:active,
+body:not(.anim-none) .btn-call-header:active,
+body:not(.anim-none) .btn-cart-header:active,
+body:not(.anim-none) .btn-modal-add:active,
+body:not(.anim-none) .btn-online-pay:active,
+body:not(.anim-none) .btn-card-pay:active,
+body:not(.anim-none) .btn-sms-order:active,
+body:not(.anim-none) .btn-telegram-order:active,
+body:not(.anim-none) .btn-copy-order:active,
+body:not(.anim-none) .btn-direct-call:active,
+body:not(.anim-none) .vehicle-pill-card:active,
+body:not(.anim-none) .category-card:active,
+body:not(.anim-none) .floating-contact__trigger:active {
+  transform: scale(0.965);
+  transition: transform 90ms ease;
+}
+
+body.anim-rich .vehicle-pill-card:hover,
+body.anim-rich .category-card:hover,
+body.anim-rich .trust-card:hover,
+body.anim-rich .tip-card:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+/* ۷. پرواز نورانی به سمت سبد خرید و جهش نشانگر تعداد */
+.cart-fly-orb {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #FBBF24, var(--amber-600));
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.55);
+  z-index: 500;
+  pointer-events: none;
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease;
+}
+
+@keyframes cartBadgePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.38); }
+  100% { transform: scale(1); }
+}
+
+.cart-badge.badge-pop {
+  animation: cartBadgePop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero-visual__overlay-card,
+  .product-card.filter-pop,
+  .cart-badge.badge-pop {
+    animation: none !important;
+  }
+}
+

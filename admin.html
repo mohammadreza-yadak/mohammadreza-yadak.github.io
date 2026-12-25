@@ -89,7 +89,13 @@
             <span class="admin-header__title">پنل مدیریت</span>
           </div>
           <div class="admin-header__actions">
-            <a href="./index.html" target="_blank" class="btn-header-link" id="view-live-site-link">مشاهده سایت ↗</a>
+            <button type="button" class="btn-header-preview" id="toggle-split-preview-btn" title="نمایش زنده سایت همزمان با ویرایش">
+              <span>◫ پیش‌نمایش همزمان</span>
+            </button>
+            <button type="button" class="btn-header-preview btn-header-preview--accent" id="open-fullscreen-preview-btn">
+              <span>👁 پیش‌نمایش کل سایت</span>
+            </button>
+            <a href="./index.html" target="_blank" class="btn-header-link" id="view-live-site-link">سایت اصلی ↗</a>
             <button type="button" class="btn-header-link" id="admin-logout-btn">خروج</button>
           </div>
         </div>
@@ -99,7 +105,10 @@
             محصولات و قیمت‌ها
           </button>
           <button type="button" class="admin-tab-btn" data-tab="appearance" id="tab-btn-appearance">
-            ظاهر، رنگ و دکمه‌ها
+            ظاهر، دکمه‌ها و انیمیشن
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="texts" id="tab-btn-texts">
+            همه تیترها و نوشته‌ها
           </button>
           <button type="button" class="admin-tab-btn" data-tab="payment" id="tab-btn-payment">
             درگاه پرداخت و خرید
@@ -118,9 +127,46 @@
     </header>
 
     <div class="demo-banner" id="demo-mode-banner" hidden>
-      حالت آزمایشی فعال است: تغییرات در این حالت برای تست محیط پنل است. برای انتشار دائمی روی سایت اصلی، روی «خروج» بزنید و با کلید مدیریت گیت‌هاب وارد شوید.
+      حالت آزمایشی فعال است: تمام تغییرات را همین الان در «پیش‌نمایش زنده» ببینید! برای انتشار دائمی روی سایت اصلی، روی «خروج» بزنید و با کلید گیت‌هاب وارد شوید.
     </div>
 
+    <!-- پنجره پیش‌نمایش زنده و تعاملی کل سایت (هم حالت نصف‌صفحه همزمان و هم تمام‌صفحه) -->
+    <aside class="live-preview-dock" id="live-site-preview-dock" hidden aria-label="پیش‌نمایش زنده فروشگاه">
+      <div class="live-preview-dock__toolbar">
+        <div class="live-preview-dock__title-group">
+          <span class="live-preview-dot" aria-hidden="true"></span>
+          <strong>پیش‌نمایش زنده سایت</strong>
+          <div class="preview-device-switch" role="group" aria-label="اندازه صفحه پیش‌نمایش">
+            <button type="button" class="preview-dev-btn is-active" data-preview-device="mobile" id="preview-dev-mobile">موبایل</button>
+            <button type="button" class="preview-dev-btn" data-preview-device="desktop" id="preview-dev-desktop">کامپیوتر</button>
+          </div>
+        </div>
+
+        <div class="live-preview-dock__jumps" id="live-preview-jumps">
+          <button type="button" class="preview-jump-btn" data-preview-act="scroll-top">بنر بالا</button>
+          <button type="button" class="preview-jump-btn" data-preview-act="scroll-catalog">کاتالوگ</button>
+          <button type="button" class="preview-jump-btn" data-preview-act="open-product-modal">پنجره قطعه</button>
+          <button type="button" class="preview-jump-btn" data-preview-act="open-cart">سبد خرید</button>
+          <button type="button" class="preview-jump-btn" data-preview-act="open-payment">پنجره پرداخت</button>
+          <button type="button" class="preview-jump-btn" data-preview-act="scroll-footer">فوتر و دکمه شناور</button>
+        </div>
+
+        <div class="live-preview-dock__controls">
+          <button type="button" class="preview-ctrl-btn" id="switch-preview-mode-btn">بزرگ‌نمایی تمام‌صفحه</button>
+          <button type="button" class="preview-ctrl-btn preview-ctrl-btn--close" id="close-live-preview-btn">✕ بستن</button>
+        </div>
+      </div>
+
+      <div class="live-preview-dock__stage" id="live-preview-stage">
+        <iframe
+          id="live-site-preview-iframe"
+          title="پیش‌نمایش زنده فروشگاه لوازم یدکی محمدرضا"
+          class="live-preview-iframe"
+        ></iframe>
+      </div>
+    </aside>
+
+    <div class="admin-workspace" id="admin-workspace">
     <main class="admin-main admin-container">
       <!-- تب ۱: مدیریت محصولات و قیمت‌ها -->
       <section id="tab-panel-products" class="admin-tab-panel">
@@ -155,7 +201,7 @@
             </button>
           </div>
           <p class="form-hint">
-            نکته سریع: می‌توانید قیمت و موجودی هر قطعه را مستقیماً در کادر زیر همان قطعه عوض کنید و در پایان دکمه <strong>«ذخیره و انتشار در سایت»</strong> پایین صفحه را بزنید.
+            نکته سریع: هر تغییری بدهید بلافاصله در <strong>«پیش‌نمایش زنده سایت»</strong> قابل مشاهده است و با زدن دکمه <strong>«ذخیره و انتشار در سایت»</strong> روی سایت اصلی قرار می‌گیرد.
           </p>
         </div>
 
@@ -205,6 +251,10 @@
               <div class="form-field">
                 <label for="cfg-tagline" class="form-label">شعار کوتاه زیر نام (در هدر)</label>
                 <input type="text" id="cfg-tagline" class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="cfg-footer-subtitle" class="form-label">شعار کوتاه زیر نام (در فوتر پایین سایت)</label>
+                <input type="text" id="cfg-footer-subtitle" class="form-input" />
               </div>
               <div class="form-field">
                 <label for="cfg-address" class="form-label">آدرس مغازه</label>
@@ -437,13 +487,29 @@
               <label for="th-card-bg" class="form-label">رنگ زمینه کارت‌های محصول</label>
               <input type="color" id="th-card-bg" value="#FFFFFF" />
             </div>
+            <div class="color-picker-row">
+              <label for="th-sec-btn-bg" class="form-label">رنگ زمینه دکمه‌های فرعی (جزئیات)</label>
+              <input type="color" id="th-sec-btn-bg" value="#F1F5F9" />
+            </div>
+            <div class="color-picker-row">
+              <label for="th-sec-btn-text" class="form-label">رنگ متن دکمه‌های فرعی</label>
+              <input type="color" id="th-sec-btn-text" value="#1E293B" />
+            </div>
+            <div class="color-picker-row">
+              <label for="th-online-btn-color" class="form-label">رنگ دکمه پرداخت آنلاین شاپرک</label>
+              <input type="color" id="th-online-btn-color" value="#16A34A" />
+            </div>
+            <div class="color-picker-row">
+              <label for="th-tg-btn-color" class="form-label">رنگ دکمه سفارش در تلگرام</label>
+              <input type="color" id="th-tg-btn-color" value="#0284C7" />
+            </div>
           </div>
         </div>
 
-        <!-- اندازه، شکل و استایل دکمه‌ها -->
+        <!-- اندازه، شکل، استایل دکمه‌ها و انیمیشن‌های سایت -->
         <div class="panel-card">
           <div class="panel-card__header">
-            <h2 class="panel-card__title">شکل، اندازه و برجستگی دکمه‌ها</h2>
+            <h2 class="panel-card__title">شکل، اندازه دکمه‌ها و انیمیشن‌های اسکرول و کلیک</h2>
           </div>
           <div class="form-grid-2">
             <div class="form-field">
@@ -471,6 +537,14 @@
               </select>
             </div>
             <div class="form-field">
+              <label for="th-anim-level" class="form-label">انیمیشن‌های اسکرول، جابه‌جایی و موج کلیک</label>
+              <select id="th-anim-level" class="form-select">
+                <option value="rich">پویا و کامل (ورود نرم اسکرول، موج کلیک و پرواز به سبد)</option>
+                <option value="subtle">ملایم و سریع</option>
+                <option value="none">خاموش (بدون انیمیشن)</option>
+              </select>
+            </div>
+            <div class="form-field">
               <label for="th-floating-pos" class="form-label">مکان دکمه شناور پایین صفحه</label>
               <select id="th-floating-pos" class="form-select">
                 <option value="left">گوشه پایین سمت چپ</option>
@@ -480,81 +554,232 @@
           </div>
         </div>
 
-        <!-- متن، آیکون و عکس/لوگوی روی دکمه‌ها -->
+        <!-- ویرایش کامل تمام دکمه‌های سایت (متن، آیکون و عکس/لوگوی دلخواه) -->
         <div class="panel-card">
           <div class="panel-card__header">
-            <h2 class="panel-card__title">متن، آیکون و عکس/لوگوی روی دکمه‌ها</h2>
+            <h2 class="panel-card__title">ویرایش تمام دکمه‌های سایت (متن، آیکون و عکس دلخواه)</h2>
           </div>
-          <div style="display:flex;flex-direction:column;gap:16px;">
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="btn-cfg-add-text" class="form-label">متن دکمه خرید کارت محصول</label>
-                <input type="text" id="btn-cfg-add-text" class="form-input" placeholder="افزودن به سبد" />
-              </div>
-              <div class="form-field">
-                <label for="btn-cfg-add-icon" class="form-label">آیکون دکمه خرید</label>
-                <select id="btn-cfg-add-icon" class="form-select">
-                  <option value="plus">علامت به‌علاوه (+)</option>
-                  <option value="cart">آیکون سبد خرید</option>
-                  <option value="bolt">آیکون صاعقه سریع</option>
-                  <option value="check">علامت تیک (✓)</option>
-                  <option value="none">بدون آیکون (فقط متن)</option>
-                </select>
+          <p class="form-hint" style="margin-bottom:14px;">
+            هر دکمه‌ای که در هدر، بنر، کارت‌های محصول، پنجره مشخصات، سبد خرید، درگاه پرداخت، منوی شناور یا فوتر وجود دارد را می‌توانید از اینجا تغییر دهید.
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <!-- الف) دکمه‌های کارت محصول و دسته‌بندی -->
+            <div class="sub-group-box">
+              <h3 class="sub-group-box__title">۱. دکمه‌های کارت محصولات و دسته‌بندی‌ها</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="btn-cfg-add-text" class="form-label">متن دکمه خرید کارت محصول</label>
+                  <input type="text" id="btn-cfg-add-text" class="form-input" placeholder="افزودن به سبد" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-added-text" class="form-label">متن تایید لحظه افزوده شدن</label>
+                  <input type="text" id="btn-cfg-added-text" class="form-input" placeholder="اضافه شد ✓" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-add-icon" class="form-label">آیکون دکمه خرید</label>
+                  <select id="btn-cfg-add-icon" class="form-select">
+                    <option value="plus">علامت به‌علاوه (+)</option>
+                    <option value="cart">آیکون سبد خرید</option>
+                    <option value="bolt">آیکون صاعقه سریع</option>
+                    <option value="check">علامت تیک (✓)</option>
+                    <option value="none">بدون آیکون (فقط متن)</option>
+                  </select>
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-add-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس/لوگوی دلخواه دکمه خرید</span>
+                      <input type="file" id="btn-add-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-add-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-details-text" class="form-label">متن دکمه جزئیات فنی محصول</label>
+                  <input type="text" id="btn-cfg-details-text" class="form-input" placeholder="جزئیات فنی" />
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-details-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس دلخواه دکمه جزئیات</span>
+                      <input type="file" id="btn-details-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-details-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-out-text" class="form-label">متن دکمه کالای ناموجود روی کارت</label>
+                  <input type="text" id="btn-cfg-out-text" class="form-input" placeholder="تماس برای موجودی" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-cat-cta-text" class="form-label">متن دکمه پایین کارت‌های دسته‌بندی</label>
+                  <input type="text" id="btn-cfg-cat-cta-text" class="form-input" placeholder="مشاهده محصولات" />
+                </div>
               </div>
             </div>
 
-            <div class="form-field">
-              <span class="form-label">عکس یا لوگوی دلخواه روی دکمه خرید (اختیاری — جایگزین آیکون بالا می‌شود):</span>
-              <div class="mini-icon-uploader">
-                <span class="mini-icon-thumb" id="btn-add-custom-thumb" hidden></span>
-                <label class="btn-secondary" style="min-height:36px;font-size:12.5px;cursor:pointer;">
-                  <span>انتخاب عکس/لوگو از گوشی برای دکمه خرید</span>
-                  <input type="file" id="btn-add-custom-file" accept="image/*" hidden />
-                </label>
-                <button type="button" class="btn-danger" id="btn-add-custom-clear" hidden>حذف عکس دکمه</button>
+            <!-- ب) دکمه‌های نوار بالا، هدر و جستجوگر بنر -->
+            <div class="sub-group-box">
+              <h3 class="sub-group-box__title">۲. دکمه‌های هدر، نوار بالا و جستجوگر خودرو</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="btn-cfg-call-text" class="form-label">متن دکمه تماس هدر موبایل</label>
+                  <input type="text" id="btn-cfg-call-text" class="form-input" placeholder="تماس" />
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-call-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس دلخواه دکمه تماس هدر</span>
+                      <input type="file" id="btn-call-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-call-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-cart-text" class="form-label">متن دکمه سبد خرید هدر</label>
+                  <input type="text" id="btn-cfg-cart-text" class="form-input" placeholder="سبد خرید" />
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-cart-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس دلخواه دکمه سبد هدر</span>
+                      <input type="file" id="btn-cart-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-cart-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-finder-text" class="form-label">متن دکمه جستجوگر خودرو در بنر</label>
+                  <input type="text" id="btn-cfg-finder-text" class="form-input" placeholder="مشاهده قطعات" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-finder-icon" class="form-label">آیکون یا عکس دکمه جستجوگر بنر</label>
+                  <select id="btn-cfg-finder-icon" class="form-select">
+                    <option value="search">ذره‌بین جستجو</option>
+                    <option value="bolt">صاعقه سریع</option>
+                    <option value="check">تیک</option>
+                    <option value="none">بدون آیکون</option>
+                  </select>
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-finder-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس دلخواه دکمه جستجو</span>
+                      <input type="file" id="btn-finder-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-finder-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-topbar-tg" class="form-label">دکمه تلگرام در نوار بالای سایت</label>
+                  <input type="text" id="btn-cfg-topbar-tg" class="form-input" placeholder="سفارش تلگرامی" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-topbar-ig" class="form-label">دکمه اینستاگرام در نوار بالای سایت</label>
+                  <input type="text" id="btn-cfg-topbar-ig" class="form-input" placeholder="اینستاگرام" />
+                </div>
               </div>
             </div>
 
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="btn-cfg-details-text" class="form-label">متن دکمه جزئیات محصول</label>
-                <input type="text" id="btn-cfg-details-text" class="form-input" placeholder="جزئیات فنی" />
-              </div>
-              <div class="form-field">
-                <label for="btn-cfg-out-text" class="form-label">متن دکمه کالای ناموجود</label>
-                <input type="text" id="btn-cfg-out-text" class="form-input" placeholder="تماس برای موجودی" />
-              </div>
-              <div class="form-field">
-                <label for="btn-cfg-finder-text" class="form-label">متن دکمه جستجوگر خودرو در بنر</label>
-                <input type="text" id="btn-cfg-finder-text" class="form-input" placeholder="مشاهده قطعات" />
-                <div class="mini-icon-uploader">
-                  <span class="mini-icon-thumb" id="btn-finder-custom-thumb" hidden></span>
-                  <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
-                    <span>عکس دلخواه دکمه جستجو</span>
-                    <input type="file" id="btn-finder-custom-file" accept="image/*" hidden />
-                  </label>
-                  <button type="button" class="btn-danger" id="btn-finder-custom-clear" hidden>حذف</button>
+            <!-- ج) دکمه‌های پنجره جزئیات فنی محصول و فیلترها -->
+            <div class="sub-group-box">
+              <h3 class="sub-group-box__title">۳. دکمه‌های پنجره مشخصات فنی قطعه و فیلترها</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="btn-cfg-modal-add" class="form-label">دکمه خرید داخل پنجره مشخصات قطعه</label>
+                  <input type="text" id="btn-cfg-modal-add" class="form-input" placeholder="افزودن به سبد خرید" />
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-modal-add-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس دلخواه دکمه خرید پنجره</span>
+                      <input type="file" id="btn-modal-add-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-modal-add-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-modal-out" class="form-label">دکمه ناموجود داخل پنجره قطعه</label>
+                  <input type="text" id="btn-cfg-modal-out" class="form-input" placeholder="ناموجود — استعلام تلفنی" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-modal-call" class="form-label">دکمه مشاوره تلفنی داخل پنجره قطعه</label>
+                  <input type="text" id="btn-cfg-modal-call" class="form-input" placeholder="مشاوره تلفنی درباره این قطعه:" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-reset-filters" class="form-label">دکمه «حذف همه فیلترها»</label>
+                  <input type="text" id="btn-cfg-reset-filters" class="form-input" placeholder="حذف همه فیلترها" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-empty-reset" class="form-label">دکمه نمایش همه در جستجوی بدون نتیجه</label>
+                  <input type="text" id="btn-cfg-empty-reset" class="form-input" placeholder="نمایش همه محصولات فروشگاه" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-empty-call" class="form-label">دکمه استعلام تلفنی در جستجوی بدون نتیجه</label>
+                  <input type="text" id="btn-cfg-empty-call" class="form-input" placeholder="استعلام تلفنی:" />
                 </div>
               </div>
-              <div class="form-field">
-                <label for="btn-cfg-float-text" class="form-label">متن دکمه شناور ارتباط سریع</label>
-                <input type="text" id="btn-cfg-float-text" class="form-input" placeholder="ارتباط سریع" />
-                <div class="mini-icon-uploader">
-                  <span class="mini-icon-thumb" id="btn-float-custom-thumb" hidden></span>
-                  <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
-                    <span>عکس/لوگوی دکمه شناور</span>
-                    <input type="file" id="btn-float-custom-file" accept="image/*" hidden />
-                  </label>
-                  <button type="button" class="btn-danger" id="btn-float-custom-clear" hidden>حذف</button>
+            </div>
+
+            <!-- د) دکمه‌های داخل سبد خرید، پنجره پرداخت، دکمه شناور و فوتر -->
+            <div class="sub-group-box">
+              <h3 class="sub-group-box__title">۴. دکمه‌های سبد خرید، پنجره پرداخت و ارتباط شناور</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="btn-cfg-clear-cart" class="form-label">دکمه «خالی کردن سبد»</label>
+                  <input type="text" id="btn-cfg-clear-cart" class="form-input" placeholder="خالی کردن سبد" />
                 </div>
-              </div>
-              <div class="form-field">
-                <label for="btn-cfg-call-text" class="form-label">متن دکمه تماس هدر موبایل</label>
-                <input type="text" id="btn-cfg-call-text" class="form-input" placeholder="تماس" />
-              </div>
-              <div class="form-field">
-                <label for="btn-cfg-cart-text" class="form-label">متن دکمه سبد خرید هدر</label>
-                <input type="text" id="btn-cfg-cart-text" class="form-input" placeholder="سبد خرید" />
+                <div class="form-field">
+                  <label for="btn-cfg-cart-browse" class="form-label">دکمه «مشاهده کاتالوگ» در سبد خالی</label>
+                  <input type="text" id="btn-cfg-cart-browse" class="form-input" placeholder="مشاهده کاتالوگ قطعات" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-copy-order" class="form-label">دکمه «کپی متن سفارش» در سبد</label>
+                  <input type="text" id="btn-cfg-copy-order" class="form-input" placeholder="کپی متن سفارش" />
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-copy-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس دلخواه دکمه کپی سفارش</span>
+                      <input type="file" id="btn-copy-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-copy-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-shaparak-go" class="form-label">دکمه ورود به شاپرک در پنجره پرداخت</label>
+                  <input type="text" id="btn-cfg-shaparak-go" class="form-input" placeholder="ورود به درگاه امن بانکی و پرداخت" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-copy-card" class="form-label">دکمه کپی شماره کارت بانکی</label>
+                  <input type="text" id="btn-cfg-copy-card" class="form-input" placeholder="کپی شماره کارت" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-receipt-sms" class="form-label">دکمه ارسال رسید با پیامک</label>
+                  <input type="text" id="btn-cfg-receipt-sms" class="form-input" placeholder="ارسال رسید با پیامک" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-receipt-tg" class="form-label">دکمه ارسال رسید در تلگرام</label>
+                  <input type="text" id="btn-cfg-receipt-tg" class="form-input" placeholder="ارسال رسید در تلگرام" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-float-text" class="form-label">دکمه اصلی شناور گوشه سایت</label>
+                  <input type="text" id="btn-cfg-float-text" class="form-input" placeholder="ارتباط سریع" />
+                  <div class="mini-icon-uploader">
+                    <span class="mini-icon-thumb" id="btn-float-custom-thumb" hidden></span>
+                    <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                      <span>عکس/لوگوی دکمه شناور</span>
+                      <input type="file" id="btn-float-custom-file" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-danger" id="btn-float-custom-clear" hidden>حذف</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-float-tg" class="form-label">دکمه تلگرام داخل منوی شناور</label>
+                  <input type="text" id="btn-cfg-float-tg" class="form-input" placeholder="پیام و سفارش در تلگرام" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-float-phone" class="form-label">دکمه تماس داخل منوی شناور</label>
+                  <input type="text" id="btn-cfg-float-phone" class="form-input" placeholder="مشاوره تلفنی:" />
+                </div>
+                <div class="form-field">
+                  <label for="btn-cfg-footer-admin" class="form-label">متن دکمه پنل مدیریت در پایین فوتر</label>
+                  <input type="text" id="btn-cfg-footer-admin" class="form-input" placeholder="پنل مدیریت" />
+                </div>
               </div>
             </div>
           </div>
@@ -570,7 +795,7 @@
               <label for="th-mobile-cols" class="form-label">چیدمان محصولات در موبایل</label>
               <select id="th-mobile-cols" class="form-select">
                 <option value="1">تک‌ستونه بزرگ (عکس و متن درشت)</option>
-                <option value="2">دوستونه فشرده (مثل دیجی‌کالا — ۲ کالا کنار هم)</option>
+                <option value="2">دوستونه فشرده (۲ کالا کنار هم)</option>
               </select>
             </div>
             <div class="form-field">
@@ -606,7 +831,8 @@
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--slate-200);">
-            <span class="form-label">نمایش یا مخفی کردن بخش‌های صفحه اصلی:</span>
+            <span class="form-label">نمایش یا مخفی کردن بخش‌های سایت:</span>
+            <label class="checkbox-line"><input type="checkbox" id="sec-show-progress" checked /><span>نمایش نوار رنگی پیشرفت اسکرول در بالاترین لبه صفحه</span></label>
             <label class="checkbox-line"><input type="checkbox" id="sec-show-topbar" checked /><span>نمایش نوار آدرس و ساعت کاری بالای هدر</span></label>
             <label class="checkbox-line"><input type="checkbox" id="sec-show-finder" checked /><span>نمایش باکس «جستجوی سریع قطعه بر اساس خودرو» در بنر</span></label>
             <label class="checkbox-line"><input type="checkbox" id="sec-show-vehicles" checked /><span>نمایش نوار دکمه‌های انتخاب سریع خودرو</span></label>
@@ -614,7 +840,219 @@
             <label class="checkbox-line"><input type="checkbox" id="sec-show-trust" checked /><span>نمایش ۴ کارت ضمانت و اعتماد فروشگاه</span></label>
             <label class="checkbox-line"><input type="checkbox" id="sec-show-tips" checked /><span>نمایش بخش نکات فنی و نگهداری خودرو</span></label>
             <label class="checkbox-line"><input type="checkbox" id="sec-show-floating" checked /><span>نمایش دکمه شناور ارتباط سریع گوشه سایت</span></label>
+            <label class="checkbox-line"><input type="checkbox" id="sec-show-admin-link" checked /><span>نمایش دکمه «پنل مدیریت» در پایین‌ترین بخش فوتر</span></label>
           </div>
+        </div>
+      </section>
+
+      <!-- تب جدید: ویرایش تمام تیترها، برچسب‌ها، دسته‌های جستجوگر و دکمه‌های فوتر -->
+      <section id="tab-panel-texts" class="admin-tab-panel" hidden>
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">۱. نوشته‌های هدر، جستجو و باکس انتخاب خودرو</h2>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="lbl-search-placeholder" class="form-label">متن راهنمای داخل کادر جستجوی هدر</label>
+              <input type="text" id="lbl-search-placeholder" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-hero-overlay-sub" class="form-label">متن زیر کارت ضمانت روی عکس بنر</label>
+              <input type="text" id="lbl-hero-overlay-sub" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-all-categories" class="form-label">عنوان گزینه «همه دسته‌ها»</label>
+              <input type="text" id="lbl-all-categories" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-all-vehicles" class="form-label">عنوان گزینه «همه خودروها»</label>
+              <input type="text" id="lbl-all-vehicles" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-finder-title" class="form-label">عنوان باکس جستجوی سریع قطعه در بنر</label>
+              <input type="text" id="lbl-finder-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-finder-hint" class="form-label">عبارت راهنمای گوشه باکس جستجوی سریع</label>
+              <input type="text" id="lbl-finder-hint" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-finder-veh-label" class="form-label">برچسب فیلد «نوع خودرو»</label>
+              <input type="text" id="lbl-finder-veh-label" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-finder-cat-label" class="form-label">برچسب فیلد «دسته‌بندی قطعه»</label>
+              <input type="text" id="lbl-finder-cat-label" class="form-input" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--slate-200);">
+            <span class="form-label" style="display:block;margin-bottom:8px;">عناوین گزینه‌های «دسته‌بندی قطعه» در باکس جستجوی بنر:</span>
+            <div id="admin-finder-groups-list" class="form-grid-2"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">۲. تیتر و توضیحات بخش‌های صفحه اصلی و کاتالوگ</h2>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="lbl-veh-sec-title" class="form-label">تیتر بخش انتخاب سریع خودرو</label>
+              <input type="text" id="lbl-veh-sec-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-veh-sec-desc" class="form-label">توضیح زیر تیتر انتخاب خودرو</label>
+              <input type="text" id="lbl-veh-sec-desc" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-cat-sec-title" class="form-label">تیتر بخش دسته‌بندی قطعات</label>
+              <input type="text" id="lbl-cat-sec-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-cat-sec-desc" class="form-label">توضیح زیر تیتر دسته‌بندی‌ها</label>
+              <input type="text" id="lbl-cat-sec-desc" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-catalog-title" class="form-label">تیتر بخش کاتالوگ و لیست قیمت</label>
+              <input type="text" id="lbl-catalog-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-catalog-desc" class="form-label">توضیح زیر تیتر کاتالوگ</label>
+              <input type="text" id="lbl-catalog-desc" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-tips-title" class="form-label">تیتر بخش نکات فنی خودرو</label>
+              <input type="text" id="lbl-tips-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-tips-desc" class="form-label">توضیح زیر تیتر نکات فنی</label>
+              <input type="text" id="lbl-tips-desc" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--slate-200);">
+            <div class="form-field">
+              <label for="lbl-price-label" class="form-label">عبارت کنار قیمت روی کارت محصول</label>
+              <input type="text" id="lbl-price-label" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-currency" class="form-label">واحد پول فروشگاه (مثلاً تومان)</label>
+              <input type="text" id="lbl-currency" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-sort-label" class="form-label">برچسب «مرتب‌سازی:»</label>
+              <input type="text" id="lbl-sort-label" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-sort-featured" class="form-label">گزینه مرتب‌سازی ۱ (پیشنهادی)</label>
+              <input type="text" id="lbl-sort-featured" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-sort-asc" class="form-label">گزینه مرتب‌سازی ۲ (ارزان‌ترین)</label>
+              <input type="text" id="lbl-sort-asc" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-sort-desc" class="form-label">گزینه مرتب‌سازی ۳ (گران‌ترین)</label>
+              <input type="text" id="lbl-sort-desc" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-empty-cat-title" class="form-label">تیتر زمانی که قطعه‌ای در جستجو پیدا نشود</label>
+              <input type="text" id="lbl-empty-cat-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-empty-cat-desc" class="form-label">توضیح زمانی که قطعه‌ای پیدا نشود</label>
+              <input type="text" id="lbl-empty-cat-desc" class="form-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">۳. نوشته‌های پنجره مشخصات قطعه، سبد خرید و پنجره پرداخت</h2>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="lbl-prod-modal-title" class="form-label">تیتر بالای پنجره مشخصات قطعه</label>
+              <input type="text" id="lbl-prod-modal-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-modal-compat" class="form-label">تیتر «خودروها و موارد سازگار:»</label>
+              <input type="text" id="lbl-modal-compat" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-modal-specs" class="form-label">تیتر «جدول مشخصات فنی:»</label>
+              <input type="text" id="lbl-modal-specs" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-modal-unit-price" class="form-label">برچسب «قیمت واحد قطعه:»</label>
+              <input type="text" id="lbl-modal-unit-price" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-cart-title" class="form-label">تیتر بالای سبد خرید</label>
+              <input type="text" id="lbl-cart-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-cart-total" class="form-label">عبارت «مبلغ قابل پرداخت» در سبد</label>
+              <input type="text" id="lbl-cart-total" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-empty-cart-title" class="form-label">تیتر سبد خرید خالی</label>
+              <input type="text" id="lbl-empty-cart-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-empty-cart-desc" class="form-label">توضیح سبد خرید خالی</label>
+              <input type="text" id="lbl-empty-cart-desc" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-cust-form-title" class="form-label">تیتر فرم مشخصات خریدار در سبد</label>
+              <input type="text" id="lbl-cust-form-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-pay-modal-title" class="form-label">تیتر بالای پنجره پرداخت</label>
+              <input type="text" id="lbl-pay-modal-title" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-pay-tab-online" class="form-label">عنوان تب «درگاه آنلاین شاپرک»</label>
+              <input type="text" id="lbl-pay-tab-online" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-pay-tab-card" class="form-label">عنوان تب «کارت‌به‌کارت بانکی»</label>
+              <input type="text" id="lbl-pay-tab-card" class="form-input" />
+            </div>
+          </div>
+          <div class="form-field" style="margin-top:12px;">
+            <label for="lbl-shaparak-notice" class="form-label">متن راهنمای خاموش کردن فیلترشکن در پنجره شاپرک</label>
+            <input type="text" id="lbl-shaparak-notice" class="form-input" />
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h2 class="panel-card__title">۴. دکمه‌های دسترسی سریع فوتر و متن کپی‌رایت پایین سایت</h2>
+            <button type="button" class="btn-secondary" id="add-footer-link-btn">+ افزودن دکمه جدید به فوتر</button>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:14px;">
+            <div class="form-field">
+              <label for="lbl-footer-quick-h" class="form-label">تیتر ستون دسترسی سریع فوتر</label>
+              <input type="text" id="lbl-footer-quick-h" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-footer-contact-h" class="form-label">تیتر ستون اطلاعات تماس فوتر</label>
+              <input type="text" id="lbl-footer-contact-h" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-footer-copyright" class="form-label">متن حقوق محفوظ (کپی‌رایت پایین سایت)</label>
+              <input type="text" id="lbl-footer-copyright" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="lbl-footer-end-tag" class="form-label">عبارت پایانی سمت چپ فوتر</label>
+              <input type="text" id="lbl-footer-end-tag" class="form-input" />
+            </div>
+          </div>
+
+          <span class="form-label" style="display:block;margin-bottom:8px;">لیست دکمه‌های دسترسی سریع در فوتر:</span>
+          <div id="admin-footer-links-list" style="display:flex;flex-direction:column;gap:10px;"></div>
         </div>
       </section>
 
@@ -710,6 +1148,17 @@
                 <label for="pay-c2c-btn-text" class="form-label">متن دکمه کارت‌به‌کارت</label>
                 <input type="text" id="pay-c2c-btn-text" class="form-input" placeholder="پرداخت کارت‌به‌کارت بانکی" />
               </div>
+              <div class="form-field">
+                <span class="form-label">عکس/آیکون دلخواه دکمه کارت‌به‌کارت:</span>
+                <div class="mini-icon-uploader">
+                  <span class="mini-icon-thumb" id="pay-c2c-custom-thumb" hidden></span>
+                  <label class="btn-secondary" style="min-height:34px;font-size:12px;cursor:pointer;">
+                    <span>انتخاب عکس دکمه</span>
+                    <input type="file" id="pay-c2c-custom-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="btn-danger" id="pay-c2c-custom-clear" hidden>حذف</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -727,6 +1176,14 @@
                   <span>فعال بودن «سفارش با پیامک (بدون فیلترشکن)»</span>
                 </label>
                 <input type="text" id="pay-sms-btn-text" class="form-input" placeholder="ارسال سفارش با پیامک" />
+                <div class="mini-icon-uploader">
+                  <span class="mini-icon-thumb" id="pay-sms-custom-thumb" hidden></span>
+                  <label class="btn-secondary" style="min-height:32px;font-size:11.5px;cursor:pointer;">
+                    <span>عکس دلخواه دکمه پیامک</span>
+                    <input type="file" id="pay-sms-custom-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="btn-danger" id="pay-sms-custom-clear" hidden>حذف</button>
+                </div>
               </div>
 
               <div class="form-field">
@@ -735,6 +1192,14 @@
                   <span>فعال بودن «ثبت و ارسال سفارش در تلگرام»</span>
                 </label>
                 <input type="text" id="pay-tg-btn-text" class="form-input" placeholder="ثبت و ارسال سفارش در تلگرام" />
+                <div class="mini-icon-uploader">
+                  <span class="mini-icon-thumb" id="pay-tg-custom-thumb" hidden></span>
+                  <label class="btn-secondary" style="min-height:32px;font-size:11.5px;cursor:pointer;">
+                    <span>عکس دلخواه دکمه تلگرام</span>
+                    <input type="file" id="pay-tg-custom-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="btn-danger" id="pay-tg-custom-clear" hidden>حذف</button>
+                </div>
               </div>
 
               <div class="form-field">
@@ -743,6 +1208,14 @@
                   <span>فعال بودن دکمه «تماس مستقیم» در سبد</span>
                 </label>
                 <input type="text" id="pay-phone-btn-text" class="form-input" placeholder="تماس مستقیم برای سفارش" />
+                <div class="mini-icon-uploader">
+                  <span class="mini-icon-thumb" id="pay-phone-custom-thumb" hidden></span>
+                  <label class="btn-secondary" style="min-height:32px;font-size:11.5px;cursor:pointer;">
+                    <span>عکس دلخواه دکمه تماس</span>
+                    <input type="file" id="pay-phone-custom-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="btn-danger" id="pay-phone-custom-clear" hidden>حذف</button>
+                </div>
               </div>
 
               <div class="form-field">
@@ -759,15 +1232,19 @@
         </div>
       </section>
     </main>
+    </div>
 
-    <!-- نوار چسبان پایین صفحه برای ذخیره نهایی و انتشار روی سایت -->
+    <!-- نوار چسبان پایین صفحه برای پیش‌نمایش فوری، ذخیره نهایی و انتشار روی سایت -->
     <div class="publish-bar" id="publish-bar">
       <div class="publish-bar__inner">
         <span class="publish-bar__status" id="publish-status-text">همه اطلاعات با سایت هماهنگ است</span>
         <div class="publish-bar__actions">
+          <button type="button" class="btn-preview-bottom" id="bottom-open-preview-btn">
+            <span>👁 پیش‌نمایش زنده</span>
+          </button>
           <button type="button" class="btn-secondary" id="discard-changes-btn" hidden>لغو تغییرات</button>
           <button type="button" class="btn-primary" id="publish-changes-btn">
-            <span>ذخیره و انتشار تغییرات در سایت</span>
+            <span>ذخیره و انتشار در سایت</span>
           </button>
         </div>
       </div>

@@ -97,7 +97,12 @@
     // وضعیت مودال ویرایش محصول
     editingProductIndex: -1, // -1 یعنی محصول جدید
     lastRawImageFile: null,
-    editorCurrentImage: "./assets/images/oxygen-sensor.jpg"
+    editorCurrentImage: "./assets/images/oxygen-sensor.jpg",
+
+    // وضعیت پیش‌نمایش زنده سایت داخل پنل
+    previewMode: "closed", // "closed" | "split" | "fullscreen"
+    previewDevice: "mobile", // "mobile" | "desktop"
+    previewLoaded: false
   };
 
   const els = {
@@ -131,6 +136,7 @@
     cfgLogoFile: document.getElementById("cfg-logo-file-input"),
     cfgName: document.getElementById("cfg-name"),
     cfgTagline: document.getElementById("cfg-tagline"),
+    cfgFooterSubtitle: document.getElementById("cfg-footer-subtitle"),
     cfgAddress: document.getElementById("cfg-address"),
     cfgHours: document.getElementById("cfg-hours"),
     cfgFooterAbout: document.getElementById("cfg-footer-about"),
@@ -217,13 +223,22 @@
     return relPath;
   }
 
+  let previewSyncTimer = null;
+  function scheduleLivePreviewSync() {
+    if (previewSyncTimer) clearTimeout(previewSyncTimer);
+    previewSyncTimer = setTimeout(() => {
+      syncLivePreviewNow();
+    }, 45);
+  }
+
   function markDirty(dirty = true) {
     state.isDirty = dirty;
+    scheduleLivePreviewSync();
     if (!els.publishStatus || !els.discardBtn) return;
     if (dirty) {
       const pendingPhotos = state.pendingUploads.size;
       const photoNote = pendingPhotos > 0 ? ` (به‌همراه ${toPersianDigits(pendingPhotos)} تصویر جدید)` : "";
-      els.publishStatus.textContent = `تغییرات ذخیره نشده دارید${photoNote} — دکمه ذخیره را بزنید`;
+      els.publishStatus.textContent = `تغییرات ذخیره نشده دارید${photoNote} — در پیش‌نمایش ببینید و ذخیره کنید`;
       els.publishStatus.style.color = "var(--amber-400)";
       els.discardBtn.hidden = false;
     } else {
@@ -376,16 +391,22 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     state.data = deepClone(storeData);
     state.cleanSnapshot = deepClone(storeData);
     state.pendingUploads.clear();
-    markDirty(false);
 
     if (els.loginScreen) els.loginScreen.hidden = true;
     if (els.appShell) els.appShell.hidden = false;
     if (els.demoBanner) els.demoBanner.hidden = state.mode !== "demo";
 
     renderAllTabs();
+    markDirty(false);
+
+    // در صفحه عریض (کامپیوتر/تبلت افقی) پیش‌نمایش زنده کنار صفحه به صورت خودکار باز شود
+    if (window.innerWidth >= 1120 && state.previewMode === "closed") {
+      setLivePreviewMode("split");
+    }
   }
 
   function logoutAdmin() {
+    setLivePreviewMode("closed");
     try {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
     } catch (_e) {}
@@ -443,13 +464,14 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     });
   }
 
-  // رندر کامل تمام ۶ تب پنل مدیریت
+  // رندر کامل تمام ۷ تب پنل مدیریت
   function renderAllTabs() {
     if (!state.data) return;
     ensureExtendedConfigDefaults();
     populateCategoryFilterDropdowns();
     renderProductsTab();
     renderAppearanceTab();
+    renderTextsTab();
     renderPaymentTab();
     renderStoreConfigTab();
     renderHomepageTab();
@@ -457,6 +479,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     if (els.headerLogo && state.data.config?.logoImage) {
       els.headerLogo.src = resolveImgSrc(state.data.config.logoImage);
     }
+    scheduleLivePreviewSync();
   }
 
   function populateCategoryFilterDropdowns() {
@@ -788,6 +811,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     if (cfg.logoImage) els.cfgLogoPreview.src = resolveImgSrc(cfg.logoImage);
     els.cfgName.value = cfg.name || "";
     els.cfgTagline.value = cfg.tagline || "";
+    if (els.cfgFooterSubtitle) els.cfgFooterSubtitle.value = cfg.footerSubtitle || "";
     els.cfgAddress.value = cfg.address || "";
     els.cfgHours.value = cfg.workingHours || "";
     els.cfgFooterAbout.value = cfg.footerAbout || "";
@@ -804,6 +828,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     cfg.announcementText = els.cfgAnnText.value.trim();
     cfg.name = els.cfgName.value.trim() || "لوازم یدکی محمدرضا";
     cfg.tagline = els.cfgTagline.value.trim();
+    if (els.cfgFooterSubtitle) cfg.footerSubtitle = els.cfgFooterSubtitle.value.trim();
     cfg.address = els.cfgAddress.value.trim();
     cfg.workingHours = els.cfgHours.value.trim();
     cfg.footerAbout = els.cfgFooterAbout.value.trim();
@@ -984,6 +1009,10 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
               <div class="form-field">
                 <label class="form-label">برچسب موضوع (مثلاً نگهداری موتور)</label>
                 <input type="text" class="form-input" data-tip-tag="${i}" value="${escapeHtml(tip.tag)}" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">برچسب زمان مطالعه (گوشه کارت)</label>
+                <input type="text" class="form-input" data-tip-time="${i}" value="${escapeHtml(tip.readTime || "۲ دقیقه مطالعه")}" />
               </div>
             </div>
             <div class="form-field">
@@ -1253,6 +1282,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       els.cfgAnnText,
       els.cfgName,
       els.cfgTagline,
+      els.cfgFooterSubtitle,
       els.cfgAddress,
       els.cfgHours,
       els.cfgFooterAbout,
@@ -1386,6 +1416,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         state.data.vehicles.splice(idx, 1);
         markDirty(true);
         renderVehiclesManager();
+        renderTextsTab();
       }
     });
 
@@ -1403,6 +1434,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       else state.data.vehicles.push(newVeh);
       markDirty(true);
       renderVehiclesManager();
+      renderTextsTab();
       showToast("خودروی جدید اضافه شد؛ نام آن را به دلخواه ویرایش کنید.");
     });
 
@@ -1436,6 +1468,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         markDirty(true);
         populateCategoryFilterDropdowns();
         renderCategoriesManager();
+        renderTextsTab();
       }
     });
 
@@ -1450,6 +1483,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       markDirty(true);
       populateCategoryFilterDropdowns();
       renderCategoriesManager();
+      renderTextsTab();
       showToast("دسته‌بندی جدید اضافه شد.");
     });
 
@@ -1463,6 +1497,11 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       const tg = e.target.closest("[data-tip-tag]");
       if (tg) {
         state.data.tips[Number(tg.getAttribute("data-tip-tag"))].tag = tg.value;
+        markDirty(true);
+      }
+      const tm = e.target.closest("[data-tip-time]");
+      if (tm) {
+        state.data.tips[Number(tm.getAttribute("data-tip-time"))].readTime = tm.value;
         markDirty(true);
       }
       const sm = e.target.closest("[data-tip-summary]");
@@ -1641,6 +1680,10 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         secondaryDarkColor: "#1E293B",
         pageBgColor: "#F8FAFC",
         cardBgColor: "#FFFFFF",
+        secondaryBtnBg: "#F1F5F9",
+        secondaryBtnText: "#1E293B",
+        onlinePayBtnColor: "#16A34A",
+        telegramBtnColor: "#0284C7",
         buttonShape: "rounded",
         buttonSize: "md",
         buttonStyle: "shadow",
@@ -1650,6 +1693,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         desktopGridCols: 4,
         productImageFit: "contain",
         floatingPosition: "left",
+        animationLevel: "rich",
         sections: {}
       },
       cfg.theme || {}
@@ -1663,7 +1707,9 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         showCategoriesGrid: true,
         showTrustSection: true,
         showTipsSection: true,
-        showFloatingContact: true
+        showFloatingContact: true,
+        showFooterAdminLink: true,
+        showScrollProgress: true
       },
       cfg.theme.sections || {}
     );
@@ -1671,20 +1717,107 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     cfg.buttons = Object.assign(
       {
         addToCartText: "افزودن به سبد",
+        addToCartAddedText: "اضافه شد ✓",
         addToCartIcon: "plus",
         addToCartCustomImg: "",
         detailsBtnText: "جزئیات فنی",
+        detailsBtnCustomImg: "",
         outOfStockBtnText: "تماس برای موجودی",
+        modalAddBtnText: "افزودن به سبد خرید",
+        modalAddBtnCustomImg: "",
+        modalOutBtnText: "ناموجود — استعلام تلفنی",
+        modalCallBtnText: "مشاوره تلفنی درباره این قطعه:",
         finderBtnText: "مشاهده قطعات",
         finderBtnIcon: "search",
         finderBtnCustomImg: "",
+        categoryCardCtaText: "مشاهده محصولات",
         headerCallText: "تماس",
+        headerCallCustomImg: "",
         headerCartText: "سبد خرید",
+        headerCartCustomImg: "",
         floatingBtnText: "ارتباط سریع",
-        floatingBtnCustomImg: ""
+        floatingBtnCustomImg: "",
+        floatingTelegramText: "پیام و سفارش در تلگرام",
+        floatingPhoneText: "مشاوره تلفنی:",
+        clearCartBtnText: "خالی کردن سبد",
+        cartBrowseBtnText: "مشاهده کاتالوگ قطعات",
+        copyOrderBtnText: "کپی متن سفارش",
+        copyOrderCustomImg: "",
+        resetFiltersBtnText: "حذف همه فیلترها",
+        emptyResetBtnText: "نمایش همه محصولات فروشگاه",
+        emptyCallBtnText: "استعلام تلفنی:",
+        shaparakProceedBtnText: "ورود به درگاه امن بانکی و پرداخت",
+        copyCardBtnText: "کپی شماره کارت",
+        receiptSmsBtnText: "ارسال رسید با پیامک",
+        receiptTgBtnText: "ارسال رسید در تلگرام",
+        topbarTelegramText: "سفارش تلگرامی",
+        topbarInstagramText: "اینستاگرام",
+        footerAdminLinkText: "پنل مدیریت"
       },
       cfg.buttons || {}
     );
+
+    cfg.labels = Object.assign(
+      {
+        searchPlaceholder: "جستجوی قطعه، خودرو یا برند (مثلاً لنت پراید، سنسور، ۱۰W-۴۰)...",
+        allCategoriesText: "همه دسته‌ها",
+        allVehiclesText: "همه خودروها",
+        heroOverlaySubPrefix: "مشاوره مستقیم فنی پیش از خرید:",
+        finderBoxTitle: "جستجوی سریع قطعه بر اساس خودرو",
+        finderBoxHint: "انتخاب خودرو و نوع قطعه",
+        finderVehicleLabel: "نوع خودرو",
+        finderCategoryLabel: "دسته‌بندی قطعه",
+        vehiclesSectionTitle: "انتخاب سریع بر اساس خودرو",
+        vehiclesSectionDesc: "با کلیک روی خودروی خود، تمامی قطعات و روانکارهای سازگار با آن را ببینید",
+        categoriesSectionTitle: "دسته‌بندی قطعات و ملزومات خودرو",
+        categoriesSectionDesc: "تامین یکجای قطعات فنی، لوازم مصرفی، روغن موتور و چسب‌های تخصصی",
+        catalogSectionTitle: "فهرست موجودی و قیمت قطعات",
+        catalogSectionDesc: "برای مشاهده مشخصات کامل فنی روی هر محصول کلیک کنید یا مستقیماً به سبد سفارش بیفزایید",
+        sortLabel: "مرتب‌سازی:",
+        sortFeaturedText: "پیشنهادی فروشگاه",
+        sortPriceAscText: "ارزان‌ترین به گران‌ترین",
+        sortPriceDescText: "گران‌ترین به ارزان‌ترین",
+        priceLabelText: "قیمت مصرف‌کننده:",
+        currencyLabel: "تومان",
+        emptyCatalogTitle: "قطعه‌ای با این مشخصات در فیلتر فعلی پیدا نشد",
+        emptyCatalogDesc:
+          "بسیاری از قطعات کمیاب و خرده‌ریزهای موتوری و برقی در انبار فروشگاه موجود است. فیلترها را پاک کنید یا برای استعلام فوری موجودی تماس بگیرید.",
+        tipsSectionTitle: "نکات فنی و نگهداری خودرو",
+        tipsSectionDesc: "توصیه‌های کاربردی برای افزایش عمر موتور، کاهش مصرف سوخت و تعمیرات اصولی",
+        productModalHeaderTitle: "مشخصات فنی و بررسی قطعه",
+        modalCompatHeading: "خودروها و موارد سازگار:",
+        modalSpecsHeading: "جدول مشخصات فنی:",
+        modalUnitPriceLabel: "قیمت واحد قطعه:",
+        cartTitle: "سبد سفارش قطعات",
+        emptyCartTitle: "سبد خرید شما فعلاً خالی است",
+        emptyCartDesc:
+          "قطعات، روغن موتور یا ملزومات موردنیاز خود را از کاتالوگ انتخاب کنید تا فاکتور سفارش شما آماده ارسال شود.",
+        customerFormTitle: "مشخصات خریدار و نحوه تحویل",
+        cartTotalLabel: "مبلغ قابل پرداخت",
+        paymentModalTitle: "تکمیل پرداخت و نهایی‌سازی سفارش",
+        payTabOnlineText: "درگاه آنلاین شاپرک",
+        payTabCardText: "کارت‌به‌کارت بانکی",
+        shaparakNoticeText:
+          "نکته مهم شاپرک: پیش از ورود به صفحه درگاه بانکی، فیلترشکن گوشی خود را خاموش کنید تا پرداخت بدون خطا انجام شود.",
+        footerQuickHeading: "دسترسی سریع به قطعات",
+        footerContactHeading: "اطلاعات تماس و نشانی فروشگاه",
+        footerCopyright: `تمامی حقوق برای فروشگاه «${cfg.name || "لوازم یدکی محمدرضا"}» محفوظ است.`,
+        footerEndTagline: `${cfg.address || "خلخال، جاده سنتو"} — عرضه قطعات اصلی خودرو`
+      },
+      cfg.labels || {}
+    );
+
+    if (!Array.isArray(cfg.footerLinks) || cfg.footerLinks.length === 0) {
+      cfg.footerLinks = [
+        { label: "لوازم یدکی پراید", filterType: "vehicle", targetId: "pride" },
+        { label: "لوازم یدکی پژو ۴۰۵، ۲۰۶ و پارس", filterType: "vehicle", targetId: "peugeot" },
+        { label: "لوازم یدکی سمند", filterType: "vehicle", targetId: "samand" },
+        { label: "لوازم یدکی نیسان زامیاد", filterType: "vehicle", targetId: "nissan" },
+        { label: "لوازم یدکی پیکان", filterType: "vehicle", targetId: "paykan" },
+        { label: "روغن موتور، ضدیخ و گریس نسوز", filterType: "category", targetId: "oils-fluids" },
+        { label: "چسب واشرساز، ۱۲۳ و اسپری‌ها", filterType: "category", targetId: "adhesives-chemicals" }
+      ];
+    }
 
     cfg.payment = Object.assign(
       {
@@ -1718,25 +1851,112 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         cardHolder: "محمدرضا",
         bankName: "بانک ملت",
         shebaNumber: "",
-        buttonText: "پرداخت کارت‌به‌کارت بانکی"
+        buttonText: "پرداخت کارت‌به‌کارت بانکی",
+        buttonCustomImg: ""
       },
       cfg.payment.cardToCard || {}
     );
 
     cfg.payment.telegramOrder = Object.assign(
-      { enabled: true, buttonText: "ثبت و ارسال سفارش در تلگرام" },
+      { enabled: true, buttonText: "ثبت و ارسال سفارش در تلگرام", buttonCustomImg: "" },
       cfg.payment.telegramOrder || {}
     );
 
     cfg.payment.smsOrder = Object.assign(
-      { enabled: true, buttonText: "ارسال سفارش با پیامک (بدون فیلترشکن)" },
+      { enabled: true, buttonText: "ارسال سفارش با پیامک (بدون فیلترشکن)", buttonCustomImg: "" },
       cfg.payment.smsOrder || {}
     );
 
     cfg.payment.phoneOrder = Object.assign(
-      { enabled: true, buttonText: "تماس مستقیم برای سفارش" },
+      { enabled: true, buttonText: "تماس مستقیم برای سفارش", buttonCustomImg: "" },
       cfg.payment.phoneOrder || {}
     );
+  }
+
+  // ==================== کنترلر پیش‌نمایش زنده کل سایت داخل پنل ====================
+  function buildPreviewImageOverrides() {
+    const mapObj = {};
+    for (const [relPath, info] of state.pendingUploads.entries()) {
+      mapObj[relPath] = info.previewDataUrl;
+    }
+    for (const [relPath, dataUrl] of state.previewCache.entries()) {
+      if (!mapObj[relPath]) mapObj[relPath] = dataUrl;
+    }
+    return mapObj;
+  }
+
+  function syncLivePreviewNow() {
+    if (!state.data || state.previewMode === "closed") return;
+    const iframe = document.getElementById("live-site-preview-iframe");
+    if (!iframe || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        {
+          type: "MR_YADAK_PREVIEW_SYNC",
+          storeData: state.data,
+          imageOverrides: buildPreviewImageOverrides()
+        },
+        window.location.origin
+      );
+    } catch (_e) {}
+  }
+
+  function sendPreviewAction(actionName) {
+    if (state.previewMode === "closed") {
+      setLivePreviewMode("fullscreen");
+    }
+    const iframe = document.getElementById("live-site-preview-iframe");
+    if (!iframe || !iframe.contentWindow) return;
+    setTimeout(() => {
+      try {
+        iframe.contentWindow.postMessage(
+          { type: "MR_YADAK_PREVIEW_ACTION", action: actionName },
+          window.location.origin
+        );
+      } catch (_e) {}
+    }, state.previewLoaded ? 40 : 420);
+  }
+
+  function setLivePreviewDevice(dev) {
+    state.previewDevice = dev === "desktop" ? "desktop" : "mobile";
+    const dock = document.getElementById("live-site-preview-dock");
+    if (dock) {
+      dock.classList.toggle("device-mobile", state.previewDevice === "mobile");
+      dock.classList.toggle("device-desktop", state.previewDevice === "desktop");
+    }
+    document.getElementById("preview-dev-mobile")?.classList.toggle("is-active", state.previewDevice === "mobile");
+    document.getElementById("preview-dev-desktop")?.classList.toggle("is-active", state.previewDevice === "desktop");
+  }
+
+  function setLivePreviewMode(mode) {
+    const dock = document.getElementById("live-site-preview-dock");
+    const iframe = document.getElementById("live-site-preview-iframe");
+    const splitBtn = document.getElementById("toggle-split-preview-btn");
+    const switchModeBtn = document.getElementById("switch-preview-mode-btn");
+    if (!dock || !iframe) return;
+
+    state.previewMode = mode;
+    document.body.classList.toggle("preview-mode-split", mode === "split");
+    document.body.classList.toggle("preview-mode-fullscreen", mode === "fullscreen");
+
+    if (mode === "closed") {
+      dock.hidden = true;
+      splitBtn?.classList.remove("is-active");
+      return;
+    }
+
+    dock.hidden = false;
+    setLivePreviewDevice(state.previewDevice);
+    splitBtn?.classList.toggle("is-active", mode === "split");
+    if (switchModeBtn) {
+      switchModeBtn.textContent = mode === "fullscreen" ? "◫ نمایش همزمان با ویرایش" : "بزرگ‌نمایی تمام‌صفحه";
+    }
+
+    if (!iframe.getAttribute("src")) {
+      iframe.setAttribute("src", `./index.html?preview=1&t=${Date.now()}`);
+    } else {
+      syncLivePreviewNow();
+    }
   }
 
   function renderMiniThumb(thumbId, clearBtnId, imgPath) {
@@ -1757,6 +1977,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
   function updateLiveThemePreview() {
     const th = state.data?.config?.theme;
     const bt = state.data?.config?.buttons;
+    const lb = state.data?.config?.labels;
     if (!th || !bt) return;
 
     const lpHeader = document.getElementById("lp-header");
@@ -1776,10 +1997,8 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     };
     const r = radiusMap[th.buttonShape] || "12px";
     const sz = sizeMap[th.buttonSize] || sizeMap.md;
-    const shadow =
-      th.buttonStyle === "shadow" ? "0 6px 14px rgba(0,0,0,0.18)" : "none";
-    const border =
-      th.buttonStyle === "bordered" ? "2px solid rgba(255,255,255,0.4)" : "none";
+    const shadow = th.buttonStyle === "shadow" ? "0 6px 14px rgba(0,0,0,0.18)" : "none";
+    const border = th.buttonStyle === "bordered" ? "2px solid rgba(255,255,255,0.4)" : "none";
 
     lpHeader.style.backgroundColor = th.headerBgColor || "#0F172A";
     lpHeader.style.borderBottom = `2px solid ${th.accentColor || "#F59E0B"}`;
@@ -1791,6 +2010,8 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     lpCard.style.backgroundColor = th.cardBgColor || "#FFFFFF";
     lpCard.style.borderRadius = cardRMap[th.cardRadius] || "16px";
 
+    lpDetails.style.backgroundColor = th.secondaryBtnBg || "#F1F5F9";
+    lpDetails.style.color = th.secondaryBtnText || "#1E293B";
     lpDetails.style.borderRadius = r;
     lpDetails.style.minHeight = sz.h;
     lpDetails.style.fontSize = sz.fs;
@@ -1819,7 +2040,11 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     }
     lpAdd.innerHTML = `${iconHtml}<span>${escapeHtml(bt.addToCartText || "افزودن به سبد")}</span>`;
 
-    // وضعیت فعال دکمه‌های قالب آماده
+    if (lb?.currencyLabel) {
+      const priceStrong = lpCard.querySelector("strong");
+      if (priceStrong) priceStrong.textContent = `۴۸۰٬۰۰۰ ${lb.currencyLabel}`;
+    }
+
     document.querySelectorAll("#theme-presets-grid .preset-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.getAttribute("data-preset") === th.preset);
     });
@@ -1844,23 +2069,58 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     setVal("th-header-color", th.headerBgColor || "#0F172A");
     setVal("th-page-bg", th.pageBgColor || "#F8FAFC");
     setVal("th-card-bg", th.cardBgColor || "#FFFFFF");
+    setVal("th-sec-btn-bg", th.secondaryBtnBg || "#F1F5F9");
+    setVal("th-sec-btn-text", th.secondaryBtnText || "#1E293B");
+    setVal("th-online-btn-color", th.onlinePayBtnColor || "#16A34A");
+    setVal("th-tg-btn-color", th.telegramBtnColor || "#0284C7");
 
     setVal("th-btn-shape", th.buttonShape || "rounded");
     setVal("th-btn-size", th.buttonSize || "md");
     setVal("th-btn-style", th.buttonStyle || "shadow");
+    setVal("th-anim-level", th.animationLevel || "rich");
     setVal("th-floating-pos", th.floatingPosition || "left");
 
+    // تمام دکمه‌های سایت
     setVal("btn-cfg-add-text", bt.addToCartText || "افزودن به سبد");
+    setVal("btn-cfg-added-text", bt.addToCartAddedText || "اضافه شد ✓");
     setVal("btn-cfg-add-icon", bt.addToCartIcon || "plus");
     setVal("btn-cfg-details-text", bt.detailsBtnText || "جزئیات فنی");
     setVal("btn-cfg-out-text", bt.outOfStockBtnText || "تماس برای موجودی");
-    setVal("btn-cfg-finder-text", bt.finderBtnText || "مشاهده قطعات");
-    setVal("btn-cfg-float-text", bt.floatingBtnText || "ارتباط سریع");
+    setVal("btn-cfg-cat-cta-text", bt.categoryCardCtaText || "مشاهده محصولات");
+
     setVal("btn-cfg-call-text", bt.headerCallText || "تماس");
     setVal("btn-cfg-cart-text", bt.headerCartText || "سبد خرید");
+    setVal("btn-cfg-finder-text", bt.finderBtnText || "مشاهده قطعات");
+    setVal("btn-cfg-finder-icon", bt.finderBtnIcon || "search");
+    setVal("btn-cfg-topbar-tg", bt.topbarTelegramText || "سفارش تلگرامی");
+    setVal("btn-cfg-topbar-ig", bt.topbarInstagramText || "اینستاگرام");
+
+    setVal("btn-cfg-modal-add", bt.modalAddBtnText || "افزودن به سبد خرید");
+    setVal("btn-cfg-modal-out", bt.modalOutBtnText || "ناموجود — استعلام تلفنی");
+    setVal("btn-cfg-modal-call", bt.modalCallBtnText || "مشاوره تلفنی درباره این قطعه:");
+    setVal("btn-cfg-reset-filters", bt.resetFiltersBtnText || "حذف همه فیلترها");
+    setVal("btn-cfg-empty-reset", bt.emptyResetBtnText || "نمایش همه محصولات فروشگاه");
+    setVal("btn-cfg-empty-call", bt.emptyCallBtnText || "استعلام تلفنی:");
+
+    setVal("btn-cfg-clear-cart", bt.clearCartBtnText || "خالی کردن سبد");
+    setVal("btn-cfg-cart-browse", bt.cartBrowseBtnText || "مشاهده کاتالوگ قطعات");
+    setVal("btn-cfg-copy-order", bt.copyOrderBtnText || "کپی متن سفارش");
+    setVal("btn-cfg-shaparak-go", bt.shaparakProceedBtnText || "ورود به درگاه امن بانکی و پرداخت");
+    setVal("btn-cfg-copy-card", bt.copyCardBtnText || "کپی شماره کارت");
+    setVal("btn-cfg-receipt-sms", bt.receiptSmsBtnText || "ارسال رسید با پیامک");
+    setVal("btn-cfg-receipt-tg", bt.receiptTgBtnText || "ارسال رسید در تلگرام");
+    setVal("btn-cfg-float-text", bt.floatingBtnText || "ارتباط سریع");
+    setVal("btn-cfg-float-tg", bt.floatingTelegramText || "پیام و سفارش در تلگرام");
+    setVal("btn-cfg-float-phone", bt.floatingPhoneText || "مشاوره تلفنی:");
+    setVal("btn-cfg-footer-admin", bt.footerAdminLinkText || "پنل مدیریت");
 
     renderMiniThumb("btn-add-custom-thumb", "btn-add-custom-clear", bt.addToCartCustomImg);
+    renderMiniThumb("btn-details-custom-thumb", "btn-details-custom-clear", bt.detailsBtnCustomImg);
+    renderMiniThumb("btn-call-custom-thumb", "btn-call-custom-clear", bt.headerCallCustomImg);
+    renderMiniThumb("btn-cart-custom-thumb", "btn-cart-custom-clear", bt.headerCartCustomImg);
     renderMiniThumb("btn-finder-custom-thumb", "btn-finder-custom-clear", bt.finderBtnCustomImg);
+    renderMiniThumb("btn-modal-add-custom-thumb", "btn-modal-add-custom-clear", bt.modalAddBtnCustomImg);
+    renderMiniThumb("btn-copy-custom-thumb", "btn-copy-custom-clear", bt.copyOrderCustomImg);
     renderMiniThumb("btn-float-custom-thumb", "btn-float-custom-clear", bt.floatingBtnCustomImg);
 
     setVal("th-mobile-cols", String(th.mobileGridCols || 1));
@@ -1869,6 +2129,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     setVal("th-font-scale", th.fontSizeScale || "md");
     setVal("th-img-fit", th.productImageFit || "contain");
 
+    setChk("sec-show-progress", sec.showScrollProgress !== false);
     setChk("sec-show-topbar", sec.showTopBar !== false);
     setChk("sec-show-finder", sec.showPartFinder !== false);
     setChk("sec-show-vehicles", sec.showVehiclesStrip !== false);
@@ -1876,8 +2137,133 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     setChk("sec-show-trust", sec.showTrustSection !== false);
     setChk("sec-show-tips", sec.showTipsSection !== false);
     setChk("sec-show-floating", sec.showFloatingContact !== false);
+    setChk("sec-show-admin-link", sec.showFooterAdminLink !== false);
 
     updateLiveThemePreview();
+  }
+
+  // ==================== تب تیترها، نوشته‌ها، گزینه‌های جستجوگر و دکمه‌های فوتر ====================
+  const LABEL_INPUT_MAP = [
+    ["lbl-search-placeholder", "searchPlaceholder"],
+    ["lbl-hero-overlay-sub", "heroOverlaySubPrefix"],
+    ["lbl-all-categories", "allCategoriesText"],
+    ["lbl-all-vehicles", "allVehiclesText"],
+    ["lbl-finder-title", "finderBoxTitle"],
+    ["lbl-finder-hint", "finderBoxHint"],
+    ["lbl-finder-veh-label", "finderVehicleLabel"],
+    ["lbl-finder-cat-label", "finderCategoryLabel"],
+    ["lbl-veh-sec-title", "vehiclesSectionTitle"],
+    ["lbl-veh-sec-desc", "vehiclesSectionDesc"],
+    ["lbl-cat-sec-title", "categoriesSectionTitle"],
+    ["lbl-cat-sec-desc", "categoriesSectionDesc"],
+    ["lbl-catalog-title", "catalogSectionTitle"],
+    ["lbl-catalog-desc", "catalogSectionDesc"],
+    ["lbl-tips-title", "tipsSectionTitle"],
+    ["lbl-tips-desc", "tipsSectionDesc"],
+    ["lbl-price-label", "priceLabelText"],
+    ["lbl-currency", "currencyLabel"],
+    ["lbl-sort-label", "sortLabel"],
+    ["lbl-sort-featured", "sortFeaturedText"],
+    ["lbl-sort-asc", "sortPriceAscText"],
+    ["lbl-sort-desc", "sortPriceDescText"],
+    ["lbl-empty-cat-title", "emptyCatalogTitle"],
+    ["lbl-empty-cat-desc", "emptyCatalogDesc"],
+    ["lbl-prod-modal-title", "productModalHeaderTitle"],
+    ["lbl-modal-compat", "modalCompatHeading"],
+    ["lbl-modal-specs", "modalSpecsHeading"],
+    ["lbl-modal-unit-price", "modalUnitPriceLabel"],
+    ["lbl-cart-title", "cartTitle"],
+    ["lbl-cart-total", "cartTotalLabel"],
+    ["lbl-empty-cart-title", "emptyCartTitle"],
+    ["lbl-empty-cart-desc", "emptyCartDesc"],
+    ["lbl-cust-form-title", "customerFormTitle"],
+    ["lbl-pay-modal-title", "paymentModalTitle"],
+    ["lbl-pay-tab-online", "payTabOnlineText"],
+    ["lbl-pay-tab-card", "payTabCardText"],
+    ["lbl-shaparak-notice", "shaparakNoticeText"],
+    ["lbl-footer-quick-h", "footerQuickHeading"],
+    ["lbl-footer-contact-h", "footerContactHeading"],
+    ["lbl-footer-copyright", "footerCopyright"],
+    ["lbl-footer-end-tag", "footerEndTagline"]
+  ];
+
+  function renderFinderGroupsManager() {
+    const wrap = document.getElementById("admin-finder-groups-list");
+    if (!wrap) return;
+    const grps = Array.isArray(state.data.finderGroups) ? state.data.finderGroups : [];
+    wrap.innerHTML = grps
+      .map((g, i) => {
+        if (g.id === "all") return "";
+        return `
+          <div class="form-field">
+            <label class="form-label">گزینه فیلتر ${toPersianDigits(i)}</label>
+            <input type="text" class="form-input" data-finder-grp-label="${i}" value="${escapeHtml(g.label || "")}" />
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderFooterLinksManager() {
+    const wrap = document.getElementById("admin-footer-links-list");
+    if (!wrap) return;
+    const links = state.data.config.footerLinks || [];
+    const vehs = state.data.vehicles || [];
+    const cats = state.data.categories || [];
+
+    wrap.innerHTML = links
+      .map((lnk, i) => {
+        const isCat = lnk.filterType === "category";
+        const targetOpts = isCat
+          ? cats
+              .map(
+                (c) =>
+                  `<option value="${escapeHtml(c.id)}" ${lnk.targetId === c.id ? "selected" : ""}>${escapeHtml(c.title)}</option>`
+              )
+              .join("")
+          : vehs
+              .map(
+                (v) =>
+                  `<option value="${escapeHtml(v.id)}" ${lnk.targetId === v.id ? "selected" : ""}>${escapeHtml(v.name)}</option>`
+              )
+              .join("");
+
+        return `
+          <div style="padding:10px;border:1px solid var(--slate-200);border-radius:10px;background:var(--slate-50);display:grid;grid-template-columns:1fr;gap:8px;">
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label class="form-label">متن دکمه فوتر ${toPersianDigits(i + 1)}</label>
+                <input type="text" class="form-input" data-fl-label="${i}" value="${escapeHtml(lnk.label || "")}" />
+              </div>
+              <div style="display:flex;gap:6px;align-items:flex-end;">
+                <div class="form-field" style="flex:1;">
+                  <label class="form-label">نوع فیلتر</label>
+                  <select class="form-select" data-fl-type="${i}">
+                    <option value="vehicle" ${!isCat ? "selected" : ""}>فیلتر خودرو</option>
+                    <option value="category" ${isCat ? "selected" : ""}>فیلتر دسته‌بندی</option>
+                  </select>
+                </div>
+                <div class="form-field" style="flex:1.2;">
+                  <label class="form-label">مقصد فیلتر</label>
+                  <select class="form-select" data-fl-target="${i}">${targetOpts}</select>
+                </div>
+                <button type="button" class="btn-danger" data-del-fl="${i}" style="height:44px;">حذف</button>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderTextsTab() {
+    const lbls = state.data.config.labels || {};
+    LABEL_INPUT_MAP.forEach(([inputId, key]) => {
+      const el = document.getElementById(inputId);
+      if (el) el.value = lbls[key] || "";
+    });
+    renderFinderGroupsManager();
+    renderFooterLinksManager();
   }
 
   function renderPaymentTab() {
@@ -1907,15 +2293,19 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     setVal("pay-c2c-bank", c2c.bankName || "");
     setVal("pay-c2c-sheba", c2c.shebaNumber || "");
     setVal("pay-c2c-btn-text", c2c.buttonText || "پرداخت کارت‌به‌کارت بانکی");
+    renderMiniThumb("pay-c2c-custom-thumb", "pay-c2c-custom-clear", c2c.buttonCustomImg);
 
     setChk("pay-sms-enabled", pay.smsOrder?.enabled !== false);
     setVal("pay-sms-btn-text", pay.smsOrder?.buttonText || "ارسال سفارش با پیامک");
+    renderMiniThumb("pay-sms-custom-thumb", "pay-sms-custom-clear", pay.smsOrder?.buttonCustomImg);
 
     setChk("pay-tg-enabled", pay.telegramOrder?.enabled !== false);
     setVal("pay-tg-btn-text", pay.telegramOrder?.buttonText || "ثبت و ارسال سفارش در تلگرام");
+    renderMiniThumb("pay-tg-custom-thumb", "pay-tg-custom-clear", pay.telegramOrder?.buttonCustomImg);
 
     setChk("pay-phone-enabled", pay.phoneOrder?.enabled !== false);
     setVal("pay-phone-btn-text", pay.phoneOrder?.buttonText || "تماس مستقیم برای سفارش");
+    renderMiniThumb("pay-phone-custom-thumb", "pay-phone-custom-clear", pay.phoneOrder?.buttonCustomImg);
 
     setVal("pay-shipping-fee", pay.shippingFee ? toPersianDigits(pay.shippingFee) : "۰");
     setVal("pay-shipping-note", pay.shippingNote || "");
@@ -1940,6 +2330,44 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
   }
 
   function bindExtendedThemeAndPaymentEvents() {
+    // ۰. رویدادهای پنجره پیش‌نمایش زنده سایت داخل پنل
+    window.addEventListener("message", (e) => {
+      if (e.origin !== window.location.origin) return;
+      if (e.data && e.data.type === "MR_YADAK_PREVIEW_READY") {
+        state.previewLoaded = true;
+        syncLivePreviewNow();
+      }
+    });
+
+    document.getElementById("toggle-split-preview-btn")?.addEventListener("click", () => {
+      setLivePreviewMode(state.previewMode === "split" ? "closed" : "split");
+    });
+
+    document.getElementById("open-fullscreen-preview-btn")?.addEventListener("click", () => {
+      setLivePreviewMode("fullscreen");
+    });
+
+    document.getElementById("bottom-open-preview-btn")?.addEventListener("click", () => {
+      setLivePreviewMode(state.previewMode === "closed" ? (window.innerWidth >= 1120 ? "split" : "fullscreen") : "fullscreen");
+    });
+
+    document.getElementById("switch-preview-mode-btn")?.addEventListener("click", () => {
+      setLivePreviewMode(state.previewMode === "fullscreen" ? "split" : "fullscreen");
+    });
+
+    document.getElementById("close-live-preview-btn")?.addEventListener("click", () => {
+      setLivePreviewMode("closed");
+    });
+
+    document.getElementById("preview-dev-mobile")?.addEventListener("click", () => setLivePreviewDevice("mobile"));
+    document.getElementById("preview-dev-desktop")?.addEventListener("click", () => setLivePreviewDevice("desktop"));
+
+    document.getElementById("live-preview-jumps")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-preview-act]");
+      if (!btn) return;
+      sendPreviewAction(btn.getAttribute("data-preview-act"));
+    });
+
     // ۱. قالب‌های رنگی آماده
     document.getElementById("theme-presets-grid")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-preset]");
@@ -1955,6 +2383,10 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     document.getElementById("reset-theme-defaults-btn")?.addEventListener("click", () => {
       Object.assign(state.data.config.theme, THEME_PRESETS["industrial-amber"], {
         preset: "industrial-amber",
+        secondaryBtnBg: "#F1F5F9",
+        secondaryBtnText: "#1E293B",
+        onlinePayBtnColor: "#16A34A",
+        telegramBtnColor: "#0284C7",
         buttonShape: "rounded",
         buttonSize: "md",
         buttonStyle: "shadow",
@@ -1963,14 +2395,15 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
         mobileGridCols: 1,
         desktopGridCols: 4,
         productImageFit: "contain",
-        floatingPosition: "left"
+        floatingPosition: "left",
+        animationLevel: "rich"
       });
       markDirty(true);
       renderAppearanceTab();
       showToast("ظاهر پیش‌فرض بازگردانی شد.");
     });
 
-    // ۲. همگام‌سازی کنترل‌های ظاهر و دکمه‌ها
+    // ۲. همگام‌سازی کنترل‌های ظاهر، انیمیشن و تمام دکمه‌ها
     const syncAppearance = () => {
       const th = state.data.config.theme;
       const bt = state.data.config.buttons;
@@ -1983,20 +2416,49 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       th.headerBgColor = val("th-header-color") || "#0F172A";
       th.pageBgColor = val("th-page-bg") || "#F8FAFC";
       th.cardBgColor = val("th-card-bg") || "#FFFFFF";
+      th.secondaryBtnBg = val("th-sec-btn-bg") || "#F1F5F9";
+      th.secondaryBtnText = val("th-sec-btn-text") || "#1E293B";
+      th.onlinePayBtnColor = val("th-online-btn-color") || "#16A34A";
+      th.telegramBtnColor = val("th-tg-btn-color") || "#0284C7";
 
       th.buttonShape = val("th-btn-shape") || "rounded";
       th.buttonSize = val("th-btn-size") || "md";
       th.buttonStyle = val("th-btn-style") || "shadow";
+      th.animationLevel = val("th-anim-level") || "rich";
       th.floatingPosition = val("th-floating-pos") || "left";
 
       bt.addToCartText = val("btn-cfg-add-text") || "افزودن به سبد";
+      bt.addToCartAddedText = val("btn-cfg-added-text") || "اضافه شد ✓";
       bt.addToCartIcon = val("btn-cfg-add-icon") || "plus";
       bt.detailsBtnText = val("btn-cfg-details-text") || "جزئیات فنی";
       bt.outOfStockBtnText = val("btn-cfg-out-text") || "تماس برای موجودی";
-      bt.finderBtnText = val("btn-cfg-finder-text") || "مشاهده قطعات";
-      bt.floatingBtnText = val("btn-cfg-float-text") || "ارتباط سریع";
+      bt.categoryCardCtaText = val("btn-cfg-cat-cta-text") || "مشاهده محصولات";
+
       bt.headerCallText = val("btn-cfg-call-text") || "تماس";
       bt.headerCartText = val("btn-cfg-cart-text") || "سبد خرید";
+      bt.finderBtnText = val("btn-cfg-finder-text") || "مشاهده قطعات";
+      bt.finderBtnIcon = val("btn-cfg-finder-icon") || "search";
+      bt.topbarTelegramText = val("btn-cfg-topbar-tg") || "سفارش تلگرامی";
+      bt.topbarInstagramText = val("btn-cfg-topbar-ig") || "اینستاگرام";
+
+      bt.modalAddBtnText = val("btn-cfg-modal-add") || "افزودن به سبد خرید";
+      bt.modalOutBtnText = val("btn-cfg-modal-out") || "ناموجود — استعلام تلفنی";
+      bt.modalCallBtnText = val("btn-cfg-modal-call") || "مشاوره تلفنی درباره این قطعه:";
+      bt.resetFiltersBtnText = val("btn-cfg-reset-filters") || "حذف همه فیلترها";
+      bt.emptyResetBtnText = val("btn-cfg-empty-reset") || "نمایش همه محصولات فروشگاه";
+      bt.emptyCallBtnText = val("btn-cfg-empty-call") || "استعلام تلفنی:";
+
+      bt.clearCartBtnText = val("btn-cfg-clear-cart") || "خالی کردن سبد";
+      bt.cartBrowseBtnText = val("btn-cfg-cart-browse") || "مشاهده کاتالوگ قطعات";
+      bt.copyOrderBtnText = val("btn-cfg-copy-order") || "کپی متن سفارش";
+      bt.shaparakProceedBtnText = val("btn-cfg-shaparak-go") || "ورود به درگاه امن بانکی و پرداخت";
+      bt.copyCardBtnText = val("btn-cfg-copy-card") || "کپی شماره کارت";
+      bt.receiptSmsBtnText = val("btn-cfg-receipt-sms") || "ارسال رسید با پیامک";
+      bt.receiptTgBtnText = val("btn-cfg-receipt-tg") || "ارسال رسید در تلگرام";
+      bt.floatingBtnText = val("btn-cfg-float-text") || "ارتباط سریع";
+      bt.floatingTelegramText = val("btn-cfg-float-tg") || "پیام و سفارش در تلگرام";
+      bt.floatingPhoneText = val("btn-cfg-float-phone") || "مشاوره تلفنی:";
+      bt.footerAdminLinkText = val("btn-cfg-footer-admin") || "پنل مدیریت";
 
       th.mobileGridCols = Number(val("th-mobile-cols")) === 2 ? 2 : 1;
       th.desktopGridCols = Number(val("th-desktop-cols")) === 3 ? 3 : 4;
@@ -2004,6 +2466,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       th.fontSizeScale = val("th-font-scale") || "md";
       th.productImageFit = val("th-img-fit") || "contain";
 
+      th.sections.showScrollProgress = chk("sec-show-progress");
       th.sections.showTopBar = chk("sec-show-topbar");
       th.sections.showPartFinder = chk("sec-show-finder");
       th.sections.showVehiclesStrip = chk("sec-show-vehicles");
@@ -2011,6 +2474,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       th.sections.showTrustSection = chk("sec-show-trust");
       th.sections.showTipsSection = chk("sec-show-tips");
       th.sections.showFloatingContact = chk("sec-show-floating");
+      th.sections.showFooterAdminLink = chk("sec-show-admin-link");
 
       markDirty(true);
       updateLiveThemePreview();
@@ -2022,37 +2486,139 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
       "th-header-color",
       "th-page-bg",
       "th-card-bg",
+      "th-sec-btn-bg",
+      "th-sec-btn-text",
+      "th-online-btn-color",
+      "th-tg-btn-color",
       "th-btn-shape",
       "th-btn-size",
       "th-btn-style",
+      "th-anim-level",
       "th-floating-pos",
       "btn-cfg-add-text",
+      "btn-cfg-added-text",
       "btn-cfg-add-icon",
       "btn-cfg-details-text",
       "btn-cfg-out-text",
-      "btn-cfg-finder-text",
-      "btn-cfg-float-text",
+      "btn-cfg-cat-cta-text",
       "btn-cfg-call-text",
       "btn-cfg-cart-text",
+      "btn-cfg-finder-text",
+      "btn-cfg-finder-icon",
+      "btn-cfg-topbar-tg",
+      "btn-cfg-topbar-ig",
+      "btn-cfg-modal-add",
+      "btn-cfg-modal-out",
+      "btn-cfg-modal-call",
+      "btn-cfg-reset-filters",
+      "btn-cfg-empty-reset",
+      "btn-cfg-empty-call",
+      "btn-cfg-clear-cart",
+      "btn-cfg-cart-browse",
+      "btn-cfg-copy-order",
+      "btn-cfg-shaparak-go",
+      "btn-cfg-copy-card",
+      "btn-cfg-receipt-sms",
+      "btn-cfg-receipt-tg",
+      "btn-cfg-float-text",
+      "btn-cfg-float-tg",
+      "btn-cfg-float-phone",
+      "btn-cfg-footer-admin",
       "th-mobile-cols",
       "th-desktop-cols",
       "th-card-radius",
       "th-font-scale",
       "th-img-fit",
+      "sec-show-progress",
       "sec-show-topbar",
       "sec-show-finder",
       "sec-show-vehicles",
       "sec-show-categories",
       "sec-show-trust",
       "sec-show-tips",
-      "sec-show-floating"
+      "sec-show-floating",
+      "sec-show-admin-link"
     ].forEach((id) => {
       const el = document.getElementById(id);
       el?.addEventListener("input", syncAppearance);
       el?.addEventListener("change", syncAppearance);
     });
 
-    // آپلود عکس/لوگوی اختصاصی روی دکمه‌ها
+    // ۲-ب. همگام‌سازی تب تمام تیترها، برچسب‌ها، دسته‌های جستجوگر و دکمه‌های فوتر
+    LABEL_INPUT_MAP.forEach(([inputId, key]) => {
+      const el = document.getElementById(inputId);
+      el?.addEventListener("input", () => {
+        state.data.config.labels[key] = el.value;
+        markDirty(true);
+        updateLiveThemePreview();
+      });
+    });
+
+    document.getElementById("admin-finder-groups-list")?.addEventListener("input", (e) => {
+      const inp = e.target.closest("[data-finder-grp-label]");
+      if (!inp) return;
+      const idx = Number(inp.getAttribute("data-finder-grp-label"));
+      if (state.data.finderGroups?.[idx]) {
+        state.data.finderGroups[idx].label = inp.value;
+        markDirty(true);
+      }
+    });
+
+    const footerLinksWrap = document.getElementById("admin-footer-links-list");
+    footerLinksWrap?.addEventListener("input", (e) => {
+      const inp = e.target.closest("[data-fl-label]");
+      if (!inp) return;
+      const idx = Number(inp.getAttribute("data-fl-label"));
+      if (state.data.config.footerLinks?.[idx]) {
+        state.data.config.footerLinks[idx].label = inp.value;
+        markDirty(true);
+      }
+    });
+
+    footerLinksWrap?.addEventListener("change", (e) => {
+      const tSel = e.target.closest("[data-fl-type]");
+      if (tSel) {
+        const idx = Number(tSel.getAttribute("data-fl-type"));
+        const newType = tSel.value === "category" ? "category" : "vehicle";
+        const linkObj = state.data.config.footerLinks[idx];
+        linkObj.filterType = newType;
+        linkObj.targetId =
+          newType === "category"
+            ? state.data.categories?.[0]?.id || "all"
+            : state.data.vehicles?.[0]?.id || "all";
+        markDirty(true);
+        renderFooterLinksManager();
+        return;
+      }
+      const dstSel = e.target.closest("[data-fl-target]");
+      if (dstSel) {
+        const idx = Number(dstSel.getAttribute("data-fl-target"));
+        state.data.config.footerLinks[idx].targetId = dstSel.value;
+        markDirty(true);
+      }
+    });
+
+    footerLinksWrap?.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-del-fl]");
+      if (!del) return;
+      const idx = Number(del.getAttribute("data-del-fl"));
+      state.data.config.footerLinks.splice(idx, 1);
+      markDirty(true);
+      renderFooterLinksManager();
+    });
+
+    document.getElementById("add-footer-link-btn")?.addEventListener("click", () => {
+      state.data.config.footerLinks.push({
+        label: "دسترسی سریع جدید",
+        filterType: "vehicle",
+        targetId: state.data.vehicles?.[0]?.id || "pride"
+      });
+      markDirty(true);
+      renderFooterLinksManager();
+      showToast("دکمه جدید به فوتر اضافه شد.");
+    });
+
+    // آپلود عکس/لوگوی اختصاصی روی تمام دکمه‌های سایت
     const bindBtnImgUpload = (fileId, clearId, thumbId, getSetFn) => {
       document.getElementById(fileId)?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
@@ -2063,7 +2629,7 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
           renderMiniThumb(thumbId, clearId, rel);
           markDirty(true);
           updateLiveThemePreview();
-          showToast("آیکون سفارشی دکمه آماده ذخیره شد.");
+          showToast("عکس سفارشی دکمه اعمال شد.");
         } catch (err) {
           showToast(err.message || "خطا در پردازش آیکون");
         }
@@ -2079,14 +2645,42 @@ window.AUTOMOTIVE_TIPS = __STORE_DATA__.tips;
     bindBtnImgUpload("btn-add-custom-file", "btn-add-custom-clear", "btn-add-custom-thumb", (v) => {
       state.data.config.buttons.addToCartCustomImg = v;
     });
+    bindBtnImgUpload("btn-details-custom-file", "btn-details-custom-clear", "btn-details-custom-thumb", (v) => {
+      state.data.config.buttons.detailsBtnCustomImg = v;
+    });
+    bindBtnImgUpload("btn-call-custom-file", "btn-call-custom-clear", "btn-call-custom-thumb", (v) => {
+      state.data.config.buttons.headerCallCustomImg = v;
+    });
+    bindBtnImgUpload("btn-cart-custom-file", "btn-cart-custom-clear", "btn-cart-custom-thumb", (v) => {
+      state.data.config.buttons.headerCartCustomImg = v;
+    });
     bindBtnImgUpload("btn-finder-custom-file", "btn-finder-custom-clear", "btn-finder-custom-thumb", (v) => {
       state.data.config.buttons.finderBtnCustomImg = v;
+    });
+    bindBtnImgUpload("btn-modal-add-custom-file", "btn-modal-add-custom-clear", "btn-modal-add-custom-thumb", (v) => {
+      state.data.config.buttons.modalAddBtnCustomImg = v;
+    });
+    bindBtnImgUpload("btn-copy-custom-file", "btn-copy-custom-clear", "btn-copy-custom-thumb", (v) => {
+      state.data.config.buttons.copyOrderCustomImg = v;
     });
     bindBtnImgUpload("btn-float-custom-file", "btn-float-custom-clear", "btn-float-custom-thumb", (v) => {
       state.data.config.buttons.floatingBtnCustomImg = v;
     });
+
     bindBtnImgUpload("pay-online-custom-file", "pay-online-custom-clear", "pay-online-custom-thumb", (v) => {
       state.data.config.payment.onlineGateway.buttonCustomImg = v;
+    });
+    bindBtnImgUpload("pay-c2c-custom-file", "pay-c2c-custom-clear", "pay-c2c-custom-thumb", (v) => {
+      state.data.config.payment.cardToCard.buttonCustomImg = v;
+    });
+    bindBtnImgUpload("pay-sms-custom-file", "pay-sms-custom-clear", "pay-sms-custom-thumb", (v) => {
+      state.data.config.payment.smsOrder.buttonCustomImg = v;
+    });
+    bindBtnImgUpload("pay-tg-custom-file", "pay-tg-custom-clear", "pay-tg-custom-thumb", (v) => {
+      state.data.config.payment.telegramOrder.buttonCustomImg = v;
+    });
+    bindBtnImgUpload("pay-phone-custom-file", "pay-phone-custom-clear", "pay-phone-custom-thumb", (v) => {
+      state.data.config.payment.phoneOrder.buttonCustomImg = v;
     });
 
     // آپلود لوگو برای هر خودرو و هر دسته‌بندی

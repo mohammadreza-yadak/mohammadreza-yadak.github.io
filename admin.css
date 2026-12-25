@@ -1084,3 +1084,290 @@ img {
   height: 100%;
   object-fit: contain;
 }
+
+/* ==========================================================================
+   پیش‌نمایش زنده و تعاملی کل سایت در پنل مدیریت (همزمان + تمام‌صفحه)
+   ========================================================================== */
+.admin-header__top {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.admin-header__actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-header-preview {
+  height: 34px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  background-color: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--amber-400);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: all 150ms ease;
+}
+
+.btn-header-preview:hover,
+.btn-header-preview.is-active {
+  background-color: var(--amber-600);
+  border-color: var(--amber-500);
+  color: var(--white);
+}
+
+.btn-header-preview--accent {
+  background-color: var(--amber-600);
+  border-color: var(--amber-500);
+  color: var(--white);
+}
+
+.btn-header-preview--accent:hover {
+  background-color: var(--amber-700);
+}
+
+.btn-preview-bottom {
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background-color: var(--slate-800);
+  border: 1.5px solid var(--amber-500);
+  color: var(--amber-400);
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.btn-preview-bottom:hover {
+  background-color: var(--amber-600);
+  color: var(--white);
+}
+
+.sub-group-box {
+  padding: 14px;
+  border-radius: 12px;
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-group-box__title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--slate-900);
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--slate-300);
+}
+
+/* قاب اصلی پیش‌نمایش زنده */
+.live-preview-dock {
+  background-color: #0B1120;
+  border-bottom: 2px solid var(--amber-500);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.live-preview-dock[hidden] {
+  display: none !important;
+}
+
+.live-preview-dock__toolbar {
+  padding: 8px 12px;
+  background-color: var(--slate-900);
+  color: var(--white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.live-preview-dock__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.live-preview-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #22C55E;
+  box-shadow: 0 0 8px #22C55E;
+  flex-shrink: 0;
+}
+
+.preview-device-switch {
+  display: inline-flex;
+  background-color: var(--slate-800);
+  border-radius: 7px;
+  padding: 2px;
+  border: 1px solid var(--slate-700);
+}
+
+.preview-dev-btn {
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--slate-300);
+}
+
+.preview-dev-btn.is-active {
+  background-color: var(--amber-600);
+  color: var(--white);
+}
+
+.live-preview-dock__jumps {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+  padding-block: 2px;
+}
+
+.live-preview-dock__jumps::-webkit-scrollbar {
+  display: none;
+}
+
+.preview-jump-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--slate-200);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.preview-jump-btn:hover {
+  background-color: var(--amber-600);
+  border-color: var(--amber-500);
+  color: var(--white);
+}
+
+.live-preview-dock__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-ctrl-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  background-color: var(--slate-800);
+  border: 1px solid var(--slate-600);
+  color: var(--white);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.preview-ctrl-btn--close {
+  background-color: rgba(220, 38, 38, 0.2);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #FECACA;
+}
+
+.live-preview-dock__stage {
+  flex: 1;
+  width: 100%;
+  background-color: #0F172A;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  overflow: auto;
+}
+
+.live-preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: #F8FAFC;
+  transition: width 220ms ease;
+}
+
+.live-preview-dock.device-mobile .live-preview-iframe {
+  max-width: 412px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.live-preview-dock.device-desktop .live-preview-iframe {
+  width: 1280px;
+  min-width: 1280px;
+}
+
+/* حالت ۱: تمام‌صفحه (موبایل و کامپیوتر) */
+body.preview-mode-fullscreen {
+  overflow: hidden;
+}
+
+body.preview-mode-fullscreen .live-preview-dock {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  height: 100dvh;
+  border-bottom: 0;
+}
+
+/* حالت ۲: نمایش همزمان هنگام ویرایش (نصف‌صفحه چسبان در موبایل، دو ستونه در دسکتاپ) */
+body.preview-mode-split .live-preview-dock {
+  position: sticky;
+  top: 0;
+  z-index: 110;
+  height: 38dvh;
+  min-height: 240px;
+  box-shadow: 0 12px 28px rgba(9, 14, 26, 0.32);
+}
+
+body.preview-mode-split .admin-header {
+  position: relative;
+}
+
+@media (min-width: 1120px) {
+  body.preview-mode-split #admin-app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
+    grid-template-areas:
+      "hdr hdr"
+      "ban ban"
+      "wrk prv";
+    align-items: start;
+  }
+  body.preview-mode-split .admin-header {
+    grid-area: hdr;
+    position: sticky;
+    top: 0;
+  }
+  body.preview-mode-split .demo-banner {
+    grid-area: ban;
+  }
+  body.preview-mode-split .admin-workspace {
+    grid-area: wrk;
+  }
+  body.preview-mode-split .live-preview-dock {
+    grid-area: prv;
+    position: sticky;
+    top: 98px;
+    height: calc(100dvh - 158px);
+    border-right: 2px solid var(--amber-500);
+    border-bottom: 0;
+  }
+}
+

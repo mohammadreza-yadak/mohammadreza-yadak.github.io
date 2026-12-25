@@ -81,6 +81,32 @@
     imgEl.replaceWith(fallback);
   };
 
+  const isLivePreviewMode = window.location.search.includes("preview=1");
+  const previewImageMap = new Map();
+  const defaultIconSlotHtml = new Map();
+
+  function resolveAssetSrc(relPath) {
+    if (!relPath) return "";
+    if (previewImageMap.has(relPath)) {
+      return previewImageMap.get(relPath);
+    }
+    return relPath;
+  }
+
+  function setIconSlot(slotId, customImgPath) {
+    const slot = typeof slotId === "string" ? document.getElementById(slotId) : slotId;
+    if (!slot) return;
+    const key = slot.id || slotId;
+    if (!defaultIconSlotHtml.has(key)) {
+      defaultIconSlotHtml.set(key, slot.innerHTML);
+    }
+    if (customImgPath) {
+      slot.innerHTML = `<img src="${escapeHtml(resolveAssetSrc(customImgPath))}" alt="" class="btn-custom-icon" />`;
+    } else {
+      slot.innerHTML = defaultIconSlotHtml.get(key) || "";
+    }
+  }
+
   let products = Array.isArray(window.STORE_PRODUCTS) ? window.STORE_PRODUCTS : [];
   let categories = Array.isArray(window.STORE_CATEGORIES) ? window.STORE_CATEGORIES : [];
   let vehicles = Array.isArray(window.STORE_VEHICLES) ? window.STORE_VEHICLES : [];
@@ -97,11 +123,15 @@
     cart: loadCartFromStorage(),
     customer: loadCustomerFromStorage(),
     activeModalProductId: null,
+    activePaymentTab: null,
     modalQty: 1
   };
 
   // عناصر DOM
   const els = {
+    scrollProgressTrack: document.getElementById("scroll-progress-track"),
+    scrollProgressBar: document.getElementById("scroll-progress-bar"),
+    siteHeader: document.getElementById("site-header"),
     headerCategorySelect: document.getElementById("header-category-select"),
     liveSearchInput: document.getElementById("live-search-input"),
     clearSearchBtn: document.getElementById("clear-search-btn"),
@@ -177,7 +207,7 @@
 
   function getButtonIconSvg(iconName, customImg) {
     if (customImg) {
-      return `<img src="${escapeHtml(customImg)}" alt="" class="btn-custom-icon" />`;
+      return `<img src="${escapeHtml(resolveAssetSrc(customImg))}" alt="" class="btn-custom-icon" />`;
     }
     switch (iconName) {
       case "none":
@@ -190,6 +220,8 @@
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
       case "search":
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+      case "phone":
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/></svg>`;
       case "plus":
       default:
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
@@ -373,17 +405,37 @@
     }, 3200);
   }
 
-  // ۱. مقداردهی لیست دسته‌بندی هدر
+  // ۱. مقداردهی لیست دسته‌بندی هدر و باکس جستجوی سریع
   function initHeaderCategories() {
-    if (!els.headerCategorySelect) return;
-    const frag = document.createDocumentFragment();
-    categories.forEach((cat) => {
-      const opt = document.createElement("option");
-      opt.value = cat.id;
-      opt.textContent = cat.shortTitle || cat.title;
-      frag.appendChild(opt);
-    });
-    els.headerCategorySelect.appendChild(frag);
+    const lbls = config.labels || {};
+    const allCatTxt = lbls.allCategoriesText || "همه دسته‌ها";
+
+    if (els.headerCategorySelect) {
+      const prev = els.headerCategorySelect.value || "all";
+      els.headerCategorySelect.innerHTML = `<option value="all">${escapeHtml(allCatTxt)}</option>`;
+      const frag = document.createDocumentFragment();
+      categories.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = cat.shortTitle || cat.title;
+        frag.appendChild(opt);
+      });
+      els.headerCategorySelect.appendChild(frag);
+      els.headerCategorySelect.value = categories.some((c) => c.id === prev) ? prev : "all";
+    }
+
+    if (els.finderCategorySelect) {
+      const prevFinder = els.finderCategorySelect.value || "all";
+      if (finderGroups.length > 0) {
+        els.finderCategorySelect.innerHTML = finderGroups
+          .map((grp) => {
+            const label = grp.id === "all" ? allCatTxt : grp.label;
+            return `<option value="${escapeHtml(grp.id)}">${escapeHtml(label)}</option>`;
+          })
+          .join("");
+      }
+      els.finderCategorySelect.value = finderGroups.some((g) => g.id === prevFinder) ? prevFinder : "all";
+    }
   }
 
   // ۲. رندر نوار انتخاب سریع خودروها (با پشتیبانی از لوگو/عکس اختصاصی هر خودرو)
@@ -392,11 +444,11 @@
     const mainVehicles = vehicles.filter((v) => !v.hideInQuickStrip);
 
     els.vehiclesQuickStrip.innerHTML = mainVehicles
-      .map((veh) => {
+      .map((veh, idx) => {
         const count = products.filter((p) => Array.isArray(p.vehicles) && p.vehicles.includes(veh.id)).length;
         const isActive = state.vehicle === veh.id;
         const vehIconHtml = veh.customImage
-          ? `<img src="${escapeHtml(veh.customImage)}" alt="${escapeHtml(veh.name)}" />`
+          ? `<img src="${escapeHtml(resolveAssetSrc(veh.customImage))}" alt="${escapeHtml(veh.name)}" />`
           : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
               <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/>
               <circle cx="6.5" cy="16.5" r="2.3"/>
@@ -405,7 +457,8 @@
         return `
           <button
             type="button"
-            class="vehicle-pill-card ${isActive ? "is-active" : ""}"
+            class="vehicle-pill-card reveal-on-scroll ${isActive ? "is-active" : ""}"
+            style="--stagger-idx:${idx};"
             data-vehicle-id="${escapeHtml(veh.id)}"
             id="quick-vehicle-${escapeHtml(veh.id)}"
             aria-pressed="${isActive ? "true" : "false"}"
@@ -420,22 +473,26 @@
         `;
       })
       .join("");
+    observeScrollReveals(els.vehiclesQuickStrip);
   }
 
-  // ۳. رندر شبکه کارت‌های دسته‌بندی منتخب (با پشتیبانی از عکس اختصاصی هر دسته)
+  // ۳. رندر شبکه کارت‌های دسته‌بندی منتخب (با پشتیبانی از عکس اختصاصی و دکمه قابل ویرایش هر دسته)
   function renderFeaturedCategories() {
     if (!els.featuredCategoriesGrid) return;
+    const catCtaText = config.buttons?.categoryCardCtaText || "مشاهده محصولات";
+
     els.featuredCategoriesGrid.innerHTML = categories
-      .map((cat) => {
+      .map((cat, idx) => {
         const count = products.filter((p) => p.category === cat.id).length;
         const isActive = state.category === cat.id;
         const iconHtml = cat.customImage
-          ? `<img src="${escapeHtml(cat.customImage)}" alt="${escapeHtml(cat.title)}" />`
+          ? `<img src="${escapeHtml(resolveAssetSrc(cat.customImage))}" alt="${escapeHtml(cat.title)}" />`
           : CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.engine;
         return `
           <button
             type="button"
-            class="category-card ${isActive ? "is-active" : ""}"
+            class="category-card reveal-on-scroll ${isActive ? "is-active" : ""}"
+            style="--stagger-idx:${idx};"
             data-category-id="${escapeHtml(cat.id)}"
             id="featured-cat-${escapeHtml(cat.id)}"
             aria-pressed="${isActive ? "true" : "false"}"
@@ -449,7 +506,7 @@
               <p class="category-card__desc">${escapeHtml(cat.description)}</p>
             </div>
             <span class="category-card__cta">
-              <span>مشاهده محصولات</span>
+              <span>${escapeHtml(catCtaText)}</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                 <path d="M19 12H5M12 19l-7-7 7-7"/>
               </svg>
@@ -458,6 +515,7 @@
         `;
       })
       .join("");
+    observeScrollReveals(els.featuredCategoriesGrid);
   }
 
   // ۴. همگام‌سازی کنترل‌های انتخابی و چیپ‌های فیلتر فعال
@@ -528,10 +586,11 @@
       return;
     }
 
+    const resetBtnTxt = config.buttons?.resetFiltersBtnText || "حذف همه فیلترها";
     els.activeFiltersBar.hidden = false;
     els.activeFiltersBar.innerHTML = `
       ${chips.join("")}
-      <button type="button" class="btn-reset-filters" data-clear-filter="all">حذف همه فیلترها</button>
+      <button type="button" class="btn-reset-filters" data-clear-filter="all">${escapeHtml(resetBtnTxt)}</button>
     `;
   }
 
@@ -542,13 +601,19 @@
     if (!els.productsGrid || productCardNodes.size > 0) return;
 
     const btnCfg = config.buttons || {};
+    const lblCfg = config.labels || {};
     const detailsText = btnCfg.detailsBtnText || "جزئیات فنی";
+    const detailsIconHtml = btnCfg.detailsBtnCustomImg
+      ? `<img src="${escapeHtml(resolveAssetSrc(btnCfg.detailsBtnCustomImg))}" alt="" class="btn-custom-icon" />`
+      : "";
     const addText = btnCfg.addToCartText || "افزودن به سبد";
     const outText = btnCfg.outOfStockBtnText || "تماس برای موجودی";
     const addIconHtml = getButtonIconSvg(btnCfg.addToCartIcon || "plus", btnCfg.addToCartCustomImg || "");
+    const priceLbl = lblCfg.priceLabelText || "قیمت مصرف‌کننده:";
+    const currLbl = lblCfg.currencyLabel || "تومان";
 
     const frag = document.createDocumentFragment();
-    products.forEach((item) => {
+    products.forEach((item, idx) => {
       const catObj = getCategoryById(item.category);
       const catTitle = catObj ? catObj.shortTitle : "قطعه یدکی";
       const compatTags = (item.compatibilityLabels || [])
@@ -557,13 +622,14 @@
         .join("");
 
       const card = document.createElement("article");
-      card.className = "product-card";
+      card.className = "product-card reveal-on-scroll";
+      card.style.setProperty("--stagger-idx", String(idx % 4));
       card.dataset.productId = item.id;
       card.id = `product-card-${item.id}`;
       card.innerHTML = `
         <div class="product-card__media" data-open-modal="${escapeHtml(item.id)}">
           <img
-            src="${escapeHtml(item.image)}"
+            src="${escapeHtml(resolveAssetSrc(item.image))}"
             alt="${escapeHtml(item.title)}"
             class="product-card__img"
             decoding="async"
@@ -598,10 +664,10 @@
 
           <div class="product-card__footer">
             <div class="product-card__price-row">
-              <span class="product-card__price-label">قیمت مصرف‌کننده:</span>
+              <span class="product-card__price-label">${escapeHtml(priceLbl)}</span>
               <div>
                 <span class="product-card__price">${formatPersianPrice(item.price)}</span>
-                <span class="product-card__currency">تومان</span>
+                <span class="product-card__currency">${escapeHtml(currLbl)}</span>
               </div>
             </div>
 
@@ -612,7 +678,8 @@
                 data-open-modal="${escapeHtml(item.id)}"
                 id="btn-details-${escapeHtml(item.id)}"
               >
-                ${escapeHtml(detailsText)}
+                ${detailsIconHtml}
+                <span>${escapeHtml(detailsText)}</span>
               </button>
               ${
                 item.inStock === false
@@ -638,9 +705,10 @@
     });
 
     els.productsGrid.appendChild(frag);
+    observeScrollReveals(els.productsGrid);
   }
 
-  function renderCatalog() {
+  function renderCatalog(animateFilterChange = false) {
     if (!els.productsGrid) return;
     ensureProductCardsCreated();
 
@@ -656,10 +724,16 @@
     }
 
     // نمایش و مرتب‌سازی کارت‌های منطبق
-    list.forEach((item) => {
+    list.forEach((item, idx) => {
       const card = productCardNodes.get(item.id);
       if (card) {
         card.hidden = false;
+        card.style.setProperty("--stagger-idx", String(idx % 4));
+        if (animateFilterChange && config.theme?.animationLevel !== "none") {
+          card.classList.remove("filter-pop");
+          void card.offsetWidth;
+          card.classList.add("filter-pop");
+        }
         els.productsGrid.appendChild(card);
       }
     });
@@ -676,12 +750,12 @@
   function renderAutomotiveTips() {
     if (!els.tipsGrid) return;
     els.tipsGrid.innerHTML = tips
-      .map((tip) => {
+      .map((tip, idx) => {
         const bullets = (tip.bulletPoints || [])
           .map((bp) => `<li>${escapeHtml(bp)}</li>`)
           .join("");
         return `
-          <article class="tip-card">
+          <article class="tip-card reveal-on-scroll" style="--stagger-idx:${idx};">
             <div style="display:flex;flex-direction:column;gap:12px;">
               <div class="tip-card__meta">
                 <span class="tip-card__tag">${escapeHtml(tip.tag)}</span>
@@ -705,6 +779,7 @@
         `;
       })
       .join("");
+    observeScrollReveals(els.tipsGrid);
   }
 
   // ۷. مودال جزئیات فنی محصول
@@ -715,6 +790,8 @@
     state.activeModalProductId = product.id;
     state.modalQty = 1;
 
+    const btnCfg = config.buttons || {};
+    const lblCfg = config.labels || {};
     const catObj = getCategoryById(product.category);
     const compatList = (product.compatibilityLabels || [])
       .map((lbl) => `<span class="compat-tag">${escapeHtml(lbl)}</span>`)
@@ -733,11 +810,21 @@
 
     const phoneRaw = config.phoneRaw || "09143525501";
     const phoneDisp = toPersianDigits(config.phoneDisplay || phoneRaw);
+    const modalAddTxt = btnCfg.modalAddBtnText || "افزودن به سبد خرید";
+    const modalOutTxt = btnCfg.modalOutBtnText || "ناموجود — استعلام تلفنی";
+    const modalCallTxt = btnCfg.modalCallBtnText || "مشاوره تلفنی درباره این قطعه:";
+    const modalAddIcon = btnCfg.modalAddBtnCustomImg
+      ? `<img src="${escapeHtml(resolveAssetSrc(btnCfg.modalAddBtnCustomImg))}" alt="" class="btn-custom-icon" />`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="width:19px;height:19px;" aria-hidden="true">
+          <circle cx="9" cy="21" r="1.5"/>
+          <circle cx="19" cy="21" r="1.5"/>
+          <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
+        </svg>`;
 
     els.modalBody.innerHTML = `
       <div class="product-modal__media">
         <img
-          src="${escapeHtml(product.image)}"
+          src="${escapeHtml(resolveAssetSrc(product.image))}"
           alt="${escapeHtml(product.title)}"
           onerror="window.handleImageFallback(this, '${escapeHtml(product.title)}', '${escapeHtml(catObj ? catObj.title : "")}')"
         />
@@ -761,12 +848,12 @@
         <p class="product-modal__desc">${escapeHtml(product.fullDesc)}</p>
 
         <div>
-          <h3 class="modal-sub-heading">خودروها و موارد سازگار:</h3>
+          <h3 class="modal-sub-heading">${escapeHtml(lblCfg.modalCompatHeading || "خودروها و موارد سازگار:")}</h3>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">${compatList}</div>
         </div>
 
         <div>
-          <h3 class="modal-sub-heading">جدول مشخصات فنی:</h3>
+          <h3 class="modal-sub-heading">${escapeHtml(lblCfg.modalSpecsHeading || "جدول مشخصات فنی:")}</h3>
           <table class="specs-table">
             <tbody>${specsRows}</tbody>
           </table>
@@ -774,17 +861,17 @@
 
         <div class="product-modal__buy-box">
           <div class="product-modal__price-line">
-            <span style="font-size:13.5px;font-weight:700;color:var(--slate-600);">قیمت واحد قطعه:</span>
+            <span style="font-size:13.5px;font-weight:700;color:var(--slate-600);">${escapeHtml(lblCfg.modalUnitPriceLabel || "قیمت واحد قطعه:")}</span>
             <div>
               <span style="font-size:21px;font-weight:900;color:var(--slate-900);">${formatPersianPrice(product.price)}</span>
-              <span style="font-size:13px;font-weight:700;color:var(--slate-600);">تومان</span>
+              <span style="font-size:13px;font-weight:700;color:var(--slate-600);">${escapeHtml(lblCfg.currencyLabel || "تومان")}</span>
             </div>
           </div>
 
           ${
             product.inStock === false
               ? `<a href="tel:${escapeHtml(phoneRaw)}" class="btn-modal-add btn-out-of-stock" style="text-align:center;">
-                  <span>ناموجود — استعلام تلفنی (${escapeHtml(phoneDisp)})</span>
+                  <span>${escapeHtml(modalOutTxt)} (${escapeHtml(phoneDisp)})</span>
                 </a>`
               : `<div class="product-modal__actions-row">
                   <div class="qty-stepper" aria-label="تعداد سفارش">
@@ -794,18 +881,14 @@
                   </div>
 
                   <button type="button" class="btn-modal-add" id="modal-add-to-cart-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="width:19px;height:19px;" aria-hidden="true">
-                      <circle cx="9" cy="21" r="1.5"/>
-                      <circle cx="19" cy="21" r="1.5"/>
-                      <path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.95-1.55L22.5 7H6.2"/>
-                    </svg>
-                    <span>افزودن به سبد خرید</span>
+                    ${modalAddIcon}
+                    <span>${escapeHtml(modalAddTxt)}</span>
                   </button>
                 </div>`
           }
 
           <a href="tel:${escapeHtml(phoneRaw)}" class="btn-modal-call">
-            <span>مشاوره تلفنی درباره این قطعه:</span>
+            <span>${escapeHtml(modalCallTxt)}</span>
             <span class="ltr-inline">${escapeHtml(phoneDisp)}</span>
           </a>
         </div>
@@ -821,8 +904,8 @@
       state.modalQty = Math.max(1, state.modalQty - 1);
       if (qtyDisplay) qtyDisplay.textContent = toPersianDigits(state.modalQty);
     });
-    document.getElementById("modal-add-to-cart-btn")?.addEventListener("click", () => {
-      addToCart(product.id, state.modalQty);
+    document.getElementById("modal-add-to-cart-btn")?.addEventListener("click", (ev) => {
+      addToCart(product.id, state.modalQty, ev.currentTarget);
       closeProductModal();
       openCartDrawer();
     });
@@ -837,7 +920,7 @@
     els.modalBackdrop.classList.remove("is-open");
     els.modalBackdrop.setAttribute("aria-hidden", "true");
     state.activeModalProductId = null;
-    if (!els.cartDrawer?.classList.contains("is-open")) {
+    if (!els.cartDrawer?.classList.contains("is-open") && !els.paymentModalBackdrop?.classList.contains("is-open")) {
       document.body.classList.remove("modal-open");
     }
   }
@@ -856,12 +939,12 @@
     els.cartBackdrop.classList.remove("is-open");
     els.cartDrawer.classList.remove("is-open");
     els.cartDrawer.setAttribute("aria-hidden", "true");
-    if (!els.modalBackdrop?.classList.contains("is-open")) {
+    if (!els.modalBackdrop?.classList.contains("is-open") && !els.paymentModalBackdrop?.classList.contains("is-open")) {
       document.body.classList.remove("modal-open");
     }
   }
 
-  function addToCart(productId, quantity = 1) {
+  function addToCart(productId, quantity = 1, sourceEl = null) {
     const product = getProductById(productId);
     if (!product) return;
 
@@ -872,26 +955,31 @@
       state.cart.push({ productId, qty: Math.min(99, Math.max(1, quantity)) });
     }
 
-    saveCartToStorage();
+    if (!isLivePreviewMode) {
+      saveCartToStorage();
+    }
     renderCart();
+
+    const cardBtn = sourceEl || document.getElementById(`btn-add-${productId}`);
+    animateFlyToCart(cardBtn);
 
     if (els.openCartBtn) {
       els.openCartBtn.classList.remove("bump");
       void els.openCartBtn.offsetWidth;
       els.openCartBtn.classList.add("bump");
-      setTimeout(() => els.openCartBtn.classList.remove("bump"), 240);
+      setTimeout(() => els.openCartBtn.classList.remove("bump"), 360);
     }
 
     // بازخورد بصری روی دکمه کارت
-    const cardBtn = document.getElementById(`btn-add-${productId}`);
-    if (cardBtn) {
-      cardBtn.classList.add("is-added");
-      const span = cardBtn.querySelector("span");
-      const prevText = span ? span.textContent : "افزودن به سبد";
-      if (span) span.textContent = "اضافه شد ✓";
+    const gridBtn = document.getElementById(`btn-add-${productId}`);
+    if (gridBtn) {
+      gridBtn.classList.add("is-added");
+      const span = gridBtn.querySelector("span");
+      const prevText = span ? span.textContent : config.buttons?.addToCartText || "افزودن به سبد";
+      if (span) span.textContent = config.buttons?.addToCartAddedText || "اضافه شد ✓";
       setTimeout(() => {
-        cardBtn.classList.remove("is-added");
-        if (span) span.textContent = prevText;
+        gridBtn.classList.remove("is-added");
+        if (span) span.textContent = config.buttons?.addToCartText || prevText;
       }, 1300);
     }
 
@@ -1067,6 +1155,8 @@
     if (totalPrice <= 0) return;
 
     const payCfg = config.payment || {};
+    const btnCfg = config.buttons || {};
+    const lblCfg = config.labels || {};
     const gwCfg = payCfg.onlineGateway || {};
     const cardCfg = payCfg.cardToCard || {};
     const gatewayUrl = computeOnlineGatewayUrl(totalPrice);
@@ -1078,20 +1168,24 @@
         ? "online"
         : "card";
 
+    state.activePaymentTab = activeTab;
+
     const rialFormatted = formatPersianPrice(totalPrice * 10);
     const tomanFormatted = formatPersianPrice(totalPrice);
+    const currLbl = lblCfg.currencyLabel || "تومان";
     const baseTelegram = config.telegramUrl || "https://t.me/+989147008247";
 
     function renderModalTab(tab) {
+      state.activePaymentTab = tab;
       const showTabs = gwCfg.enabled !== false && cardCfg.enabled !== false;
       const tabsHtml = showTabs
         ? `
         <div class="pay-tabs">
           <button type="button" class="pay-tab-btn ${tab === "online" ? "is-active" : ""}" data-switch-pay-tab="online">
-            درگاه آنلاین شاپرک
+            ${escapeHtml(lblCfg.payTabOnlineText || "درگاه آنلاین شاپرک")}
           </button>
           <button type="button" class="pay-tab-btn ${tab === "card" ? "is-active" : ""}" data-switch-pay-tab="card">
-            کارت‌به‌کارت بانکی
+            ${escapeHtml(lblCfg.payTabCardText || "کارت‌به‌کارت بانکی")}
           </button>
         </div>`
         : "";
@@ -1099,17 +1193,21 @@
       const amountBannerHtml = `
         <div class="pay-amount-banner">
           <span style="font-size:12.5px;color:var(--slate-600);font-weight:700;">مبلغ نهایی قابل پرداخت:</span>
-          <div class="pay-amount-banner__toman">${tomanFormatted} تومان</div>
+          <div class="pay-amount-banner__toman">${tomanFormatted} ${escapeHtml(currLbl)}</div>
           <div class="pay-amount-banner__rial">معادل ${rialFormatted} ریال در سامانه شاپرک</div>
         </div>
       `;
 
       let methodBodyHtml = "";
       if (tab === "online") {
+        const proceedTxt = btnCfg.shaparakProceedBtnText || "ورود به درگاه امن بانکی و پرداخت";
+        const noticeTxt =
+          lblCfg.shaparakNoticeText ||
+          "نکته مهم شاپرک: پیش از ورود به صفحه درگاه بانکی، فیلترشکن گوشی خود را خاموش کنید تا پرداخت بدون خطا انجام شود.";
         methodBodyHtml = gatewayUrl
           ? `
             <div class="shaparak-notice">
-              نکته مهم شاپرک: پیش از ورود به صفحه درگاه بانکی، فیلترشکن گوشی خود را خاموش کنید تا پرداخت بدون خطا انجام شود.
+              ${escapeHtml(noticeTxt)}
             </div>
             <a
               href="${escapeHtml(gatewayUrl)}"
@@ -1119,7 +1217,7 @@
               id="proceed-shaparak-link"
               style="min-height:48px;font-size:15px;text-decoration:none;"
             >
-              <span>ورود به درگاه امن بانکی و پرداخت (${tomanFormatted} تومان)</span>
+              <span>${escapeHtml(proceedTxt)} (${tomanFormatted} ${escapeHtml(currLbl)})</span>
             </a>
           `
           : `
@@ -1138,6 +1236,7 @@
         const cleanCardDigits = String(cardCfg.cardNumber || "")
           .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
           .replace(/[^\d]/g, "");
+        const copyCardTxt = btnCfg.copyCardBtnText || "کپی شماره کارت";
         methodBodyHtml = hasCardNumber
           ? `
             <div class="bank-card-visual">
@@ -1149,7 +1248,7 @@
               <div class="bank-card-visual__holder">
                 <span>به نام: <strong>${escapeHtml(cardCfg.cardHolder || config.name || "محمدرضا")}</strong></span>
                 <button type="button" id="copy-bank-card-btn" style="background:var(--amber-600);color:#fff;padding:4px 10px;border-radius:7px;font-size:12px;font-weight:800;" data-raw-card="${escapeHtml(cleanCardDigits)}">
-                  کپی شماره کارت
+                  ${escapeHtml(copyCardTxt)}
                 </button>
               </div>
               ${
@@ -1166,6 +1265,9 @@
           `;
       }
 
+      const recSmsTxt = btnCfg.receiptSmsBtnText || "ارسال رسید با پیامک";
+      const recTgTxt = btnCfg.receiptTgBtnText || "ارسال رسید در تلگرام";
+
       const trackingSectionHtml = `
         <div class="tracking-box">
           <label for="pay-tracking-input" style="font-size:12.5px;font-weight:800;color:var(--slate-800);">
@@ -1178,10 +1280,10 @@
           />
           <div class="cart-secondary-actions">
             <a href="${escapeHtml(buildSmsHref(buildPersianOrderMessage("پرداخت انجام شد")))}" id="send-receipt-sms-btn" class="btn-sms-order" style="background:var(--slate-900);color:#fff;border:none;">
-              <span>ارسال رسید با پیامک</span>
+              <span>${escapeHtml(recSmsTxt)}</span>
             </a>
             <a href="${escapeHtml(`${baseTelegram}?text=${encodeURIComponent(buildPersianOrderMessage("پرداخت انجام شد"))}`)}" target="_blank" rel="noopener noreferrer" id="send-receipt-tg-btn" class="btn-card-pay">
-              <span>ارسال رسید در تلگرام</span>
+              <span>${escapeHtml(recTgTxt)}</span>
             </a>
           </div>
         </div>
@@ -1234,6 +1336,7 @@
     if (!els.paymentModalBackdrop) return;
     els.paymentModalBackdrop.classList.remove("is-open");
     els.paymentModalBackdrop.setAttribute("aria-hidden", "true");
+    state.activePaymentTab = null;
     if (!els.cartDrawer?.classList.contains("is-open") && !els.modalBackdrop?.classList.contains("is-open")) {
       document.body.classList.remove("modal-open");
     }
@@ -1241,6 +1344,7 @@
 
   function renderCart() {
     const { totalQty, shippingFee, totalPrice, detailedItems } = getCartTotals();
+    const currLbl = config.labels?.currencyLabel || "تومان";
 
     if (els.headerCartBadge) {
       els.headerCartBadge.textContent = toPersianDigits(totalQty);
@@ -1266,7 +1370,7 @@
         <div class="cart-item" data-cart-item="${escapeHtml(product.id)}">
           <div class="cart-item__thumb">
             <img
-              src="${escapeHtml(product.image)}"
+              src="${escapeHtml(resolveAssetSrc(product.image))}"
               alt="${escapeHtml(product.title)}"
               onerror="window.handleImageFallback(this, '${escapeHtml(product.code)}', '')"
             />
@@ -1292,7 +1396,7 @@
                 <span>${toPersianDigits(qty)}</span>
                 <button type="button" data-cart-dec="${escapeHtml(product.id)}" aria-label="کاهش تعداد">−</button>
               </div>
-              <span class="cart-item__price">${formatPersianPrice(lineTotal)} تومان</span>
+              <span class="cart-item__price">${formatPersianPrice(lineTotal)} ${escapeHtml(currLbl)}</span>
             </div>
           </div>
         </div>
@@ -1316,7 +1420,7 @@
     // جایگزین امن برای بنر هیرو در صورت نیاز
     if (els.heroBannerImg) {
       els.heroBannerImg.addEventListener("error", function () {
-        window.handleImageFallback(this, "لوازم یدکی محمدرضا", "تامین قطعات اصلی خودرو در خلخال");
+        window.handleImageFallback(this, config.name || "لوازم یدکی محمدرضا", "تامین قطعات اصلی خودرو");
       });
     }
 
@@ -1327,13 +1431,13 @@
         els.clearSearchBtn.hidden = !state.searchQuery.trim();
       }
       renderActiveFilterChips();
-      renderCatalog();
+      renderCatalog(false);
     });
 
     els.clearSearchBtn?.addEventListener("click", () => {
       state.searchQuery = "";
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
       els.liveSearchInput?.focus();
     });
 
@@ -1341,7 +1445,7 @@
     els.headerCategorySelect?.addEventListener("change", (e) => {
       state.category = e.target.value || "all";
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
       scrollToCatalog();
     });
 
@@ -1351,7 +1455,7 @@
       state.vehicle = els.finderVehicleSelect?.value || "all";
       state.category = els.finderCategorySelect?.value || "all";
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
       scrollToCatalog();
     });
 
@@ -1362,7 +1466,7 @@
       const vId = btn.getAttribute("data-vehicle-id");
       state.vehicle = state.vehicle === vId ? "all" : vId;
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
       scrollToCatalog();
     });
 
@@ -1373,14 +1477,14 @@
       const cId = btn.getAttribute("data-category-id");
       state.category = state.category === cId ? "all" : cId;
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
       scrollToCatalog();
     });
 
     // مرتب‌سازی کاتالوگ
     els.catalogSortSelect?.addEventListener("change", (e) => {
       state.sortBy = e.target.value || "featured";
-      renderCatalog();
+      renderCatalog(true);
     });
 
     // حذف فیلترهای فعال
@@ -1397,7 +1501,7 @@
         state.searchQuery = "";
       }
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
     });
 
     els.emptyResetFiltersBtn?.addEventListener("click", () => {
@@ -1405,14 +1509,14 @@
       state.category = "all";
       state.searchQuery = "";
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
     });
 
     // رویدادهای کارت محصولات (باز کردن مودال یا افزودن به سبد)
     els.productsGrid?.addEventListener("click", (e) => {
       const addBtn = e.target.closest("[data-add-cart]");
       if (addBtn) {
-        addToCart(addBtn.getAttribute("data-add-cart"), 1);
+        addToCart(addBtn.getAttribute("data-add-cart"), 1, addBtn);
         return;
       }
       const modalTrigger = e.target.closest("[data-open-modal]");
@@ -1428,7 +1532,7 @@
       state.category = btn.getAttribute("data-tip-category") || "all";
       state.vehicle = "all";
       syncFilterControls();
-      renderCatalog();
+      renderCatalog(true);
       scrollToCatalog();
     });
 
@@ -1439,7 +1543,7 @@
         state.vehicle = vehBtn.getAttribute("data-filter-vehicle") || "all";
         state.category = "all";
         syncFilterControls();
-        renderCatalog();
+        renderCatalog(true);
         scrollToCatalog();
         return;
       }
@@ -1448,7 +1552,7 @@
         state.category = catBtn.getAttribute("data-filter-category") || "all";
         state.vehicle = "all";
         syncFilterControls();
-        renderCatalog();
+        renderCatalog(true);
         scrollToCatalog();
       }
     });
@@ -1529,9 +1633,10 @@
       const copied = await copyTextToClipboard(msg);
       if (copied) {
         if (els.copyOrderBtnLabel) {
+          const origLabel = config.buttons?.copyOrderBtnText || "کپی متن سفارش";
           els.copyOrderBtnLabel.textContent = "کپی شد ✓";
           setTimeout(() => {
-            if (els.copyOrderBtnLabel) els.copyOrderBtnLabel.textContent = "کپی متن سفارش";
+            if (els.copyOrderBtnLabel) els.copyOrderBtnLabel.textContent = config.buttons?.copyOrderBtnText || origLabel;
           }, 2000);
         }
         showToast("متن کامل فاکتور سفارش در حافظه کپی شد");
@@ -1566,7 +1671,7 @@
     });
   }
 
-  // اعمال زنده تنظیمات ظاهر، رنگ‌بندی، اندازه/شکل/عکس دکمه‌ها و روش‌های پرداخت
+  // اعمال زنده تنظیمات ظاهر، رنگ‌بندی، اندازه/شکل/عکس تمام دکمه‌ها و روش‌های پرداخت
   function applyVisualThemeAndButtons() {
     const theme = config.theme || {};
     const btns = config.buttons || {};
@@ -1586,6 +1691,12 @@
     if (theme.secondaryDarkColor) root.style.setProperty("--slate-800", theme.secondaryDarkColor);
     if (theme.pageBgColor) root.style.setProperty("--slate-50", theme.pageBgColor);
     if (theme.cardBgColor) root.style.setProperty("--white", theme.cardBgColor);
+
+    // رنگ‌های سفارشی دکمه‌های فرعی، پرداخت آنلاین و تلگرام
+    root.style.setProperty("--secondary-btn-bg", theme.secondaryBtnBg || "#F1F5F9");
+    root.style.setProperty("--secondary-btn-text", theme.secondaryBtnText || "#1E293B");
+    root.style.setProperty("--online-pay-color", theme.onlinePayBtnColor || "#16A34A");
+    root.style.setProperty("--telegram-btn-color", theme.telegramBtnColor || "#0284C7");
 
     // شکل گوشه دکمه‌ها
     const shapeMap = { sharp: "5px", rounded: "12px", pill: "999px" };
@@ -1629,6 +1740,15 @@
     const fontScaleMap = { sm: "14px", md: "15px", lg: "16.5px" };
     document.body.style.fontSize = fontScaleMap[theme.fontSizeScale] || "15px";
 
+    // سطح انیمیشن‌های اسکرول و کلیک سایت
+    const animLevel = theme.animationLevel || "rich";
+    document.body.classList.toggle("anim-rich", animLevel === "rich");
+    document.body.classList.toggle("anim-subtle", animLevel === "subtle");
+    document.body.classList.toggle("anim-none", animLevel === "none");
+    if (animLevel === "none") {
+      document.querySelectorAll(".reveal-on-scroll").forEach((el) => el.classList.add("is-revealed"));
+    }
+
     // کلاس‌های چیدمان موبایل/دسکتاپ، برش تصویر و مکان دکمه شناور
     document.body.classList.toggle("mobile-cols-2", Number(theme.mobileGridCols) === 2);
     document.body.classList.toggle("desktop-cols-3", Number(theme.desktopGridCols) === 3);
@@ -1650,12 +1770,29 @@
     const tipsSecEl = document.getElementById("tips-section");
     if (tipsSecEl) tipsSecEl.hidden = sec.showTipsSection === false;
     if (els.floatingWidget) els.floatingWidget.hidden = sec.showFloatingContact === false;
+    if (els.scrollProgressTrack) els.scrollProgressTrack.hidden = sec.showScrollProgress === false || animLevel === "none";
+    const footerAdminLink = document.getElementById("footer-admin-link");
+    if (footerAdminLink) {
+      footerAdminLink.hidden = sec.showFooterAdminLink === false;
+      footerAdminLink.textContent = btns.footerAdminLinkText || "پنل مدیریت";
+    }
 
-    // متن و آیکون/عکس اختصاصی دکمه‌های اصلی سایت
+    // متن و آیکون/عکس اختصاصی تمام دکمه‌های سایت
+    const setTxt = (id, val, fallback) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val || fallback;
+    };
+
+    setTxt("topbar-telegram-text", btns.topbarTelegramText, "سفارش تلگرامی");
+    setTxt("topbar-instagram-text", btns.topbarInstagramText, "اینستاگرام");
+
     const callShort = document.querySelector(".btn-call-header__short");
-    if (callShort && btns.headerCallText) callShort.textContent = btns.headerCallText;
+    if (callShort) callShort.textContent = btns.headerCallText || "تماس";
+    setIconSlot("header-call-icon", btns.headerCallCustomImg || "");
+
     const cartLbl = document.querySelector(".btn-cart-header__label");
-    if (cartLbl && btns.headerCartText) cartLbl.textContent = btns.headerCartText;
+    if (cartLbl) cartLbl.textContent = btns.headerCartText || "سبد خرید";
+    setIconSlot("header-cart-icon", btns.headerCartCustomImg || "");
 
     const finderBtn = document.getElementById("finder-submit-btn");
     if (finderBtn) {
@@ -1663,40 +1800,50 @@
       finderBtn.innerHTML = `${fIcon}<span>${escapeHtml(btns.finderBtnText || "مشاهده قطعات")}</span>`;
     }
 
-    if (els.floatingTriggerLabel && btns.floatingBtnText) {
-      els.floatingTriggerLabel.textContent = btns.floatingBtnText;
+    setTxt("empty-reset-filters-btn", btns.emptyResetBtnText, "نمایش همه محصولات فروشگاه");
+    setTxt("empty-call-btn-prefix", btns.emptyCallBtnText, "استعلام تلفنی:");
+
+    setTxt("clear-cart-btn", btns.clearCartBtnText, "خالی کردن سبد");
+    setTxt("cart-browse-btn", btns.cartBrowseBtnText, "مشاهده کاتالوگ قطعات");
+    setTxt("copy-order-btn-label", btns.copyOrderBtnText, "کپی متن سفارش");
+    setIconSlot("copy-order-btn-icon", btns.copyOrderCustomImg || "");
+
+    if (els.floatingTriggerLabel) {
+      els.floatingTriggerLabel.textContent = btns.floatingBtnText || "ارتباط سریع";
     }
-    if (els.floatingTriggerIcon && btns.floatingBtnCustomImg) {
-      els.floatingTriggerIcon.innerHTML = `<img src="${escapeHtml(btns.floatingBtnCustomImg)}" alt="" class="btn-custom-icon" />`;
-    }
+    setIconSlot("floating-trigger-icon", btns.floatingBtnCustomImg || "");
+    setTxt("floating-telegram-label", btns.floatingTelegramText, "پیام و سفارش در تلگرام");
+    setTxt("floating-phone-prefix", btns.floatingPhoneText, "مشاوره تلفنی:");
 
     // تنظیم متن، آیکون و نمایش دکمه‌های روش‌های پرداخت در سبد خرید
-    if (els.cartShippingNote && pay.shippingNote) {
-      els.cartShippingNote.textContent = toPersianDigits(pay.shippingNote);
+    if (els.cartShippingNote) {
+      els.cartShippingNote.textContent = toPersianDigits(
+        pay.shippingNote || "تحویل حضوری در خلخال (جاده سنتو) رایگان — ارسال سریع به سراسر کشور"
+      );
     }
 
     if (els.onlinePayBtn) {
       const onCfg = pay.onlineGateway || {};
       els.onlinePayBtn.hidden = onCfg.enabled === false;
-      if (els.onlinePayBtnLabel && onCfg.buttonText) els.onlinePayBtnLabel.textContent = onCfg.buttonText;
-      if (els.onlinePayBtnIcon && onCfg.buttonCustomImg) {
-        els.onlinePayBtnIcon.innerHTML = `<img src="${escapeHtml(onCfg.buttonCustomImg)}" alt="" class="btn-custom-icon" />`;
-      }
+      if (els.onlinePayBtnLabel) els.onlinePayBtnLabel.textContent = onCfg.buttonText || "پرداخت آنلاین با کارت‌های عضو شتاب";
+      setIconSlot("online-pay-btn-icon", onCfg.buttonCustomImg || "");
     }
 
     const c2cEnabled = pay.cardToCard?.enabled !== false;
     const smsEnabled = pay.smsOrder?.enabled !== false;
     if (els.cardToCardBtn) {
       els.cardToCardBtn.hidden = !c2cEnabled;
-      if (els.cardToCardBtnLabel && pay.cardToCard?.buttonText) {
-        els.cardToCardBtnLabel.textContent = pay.cardToCard.buttonText;
+      if (els.cardToCardBtnLabel) {
+        els.cardToCardBtnLabel.textContent = pay.cardToCard?.buttonText || "پرداخت کارت‌به‌کارت";
       }
+      setIconSlot("card-to-card-btn-icon", pay.cardToCard?.buttonCustomImg || "");
     }
     if (els.smsCheckoutBtn) {
       els.smsCheckoutBtn.hidden = !smsEnabled;
-      if (els.smsCheckoutBtnLabel && pay.smsOrder?.buttonText) {
-        els.smsCheckoutBtnLabel.textContent = pay.smsOrder.buttonText;
+      if (els.smsCheckoutBtnLabel) {
+        els.smsCheckoutBtnLabel.textContent = pay.smsOrder?.buttonText || "سفارش با پیامک";
       }
+      setIconSlot("sms-checkout-btn-icon", pay.smsOrder?.buttonCustomImg || "");
     }
     if (els.cartAltPayRow) {
       els.cartAltPayRow.hidden = !c2cEnabled && !smsEnabled;
@@ -1705,23 +1852,26 @@
 
     if (els.telegramCheckoutBtn) {
       els.telegramCheckoutBtn.hidden = pay.telegramOrder?.enabled === false;
-      if (els.telegramCheckoutBtnLabel && pay.telegramOrder?.buttonText) {
-        els.telegramCheckoutBtnLabel.textContent = pay.telegramOrder.buttonText;
+      if (els.telegramCheckoutBtnLabel) {
+        els.telegramCheckoutBtnLabel.textContent = pay.telegramOrder?.buttonText || "ثبت و ارسال سفارش در تلگرام";
       }
+      setIconSlot("telegram-checkout-btn-icon", pay.telegramOrder?.buttonCustomImg || "");
     }
 
     if (els.cartDirectCallBtn) {
       els.cartDirectCallBtn.hidden = pay.phoneOrder?.enabled === false;
-      if (els.cartDirectCallLabel && pay.phoneOrder?.buttonText) {
-        els.cartDirectCallLabel.textContent = pay.phoneOrder.buttonText;
+      if (els.cartDirectCallLabel) {
+        els.cartDirectCallLabel.textContent = pay.phoneOrder?.buttonText || "تماس مستقیم برای سفارش";
       }
+      setIconSlot("cart-direct-call-icon", pay.phoneOrder?.buttonCustomImg || "");
     }
   }
 
-  // همگام‌سازی کامل تمام بخش‌های سایت با تنظیمات ذخیره‌شده در پنل مدیریت
+  // همگام‌سازی کامل تمام نوشته‌ها، تیترها، برچسب‌ها و بخش‌های سایت با پنل مدیریت
   function hydrateStoreConfig() {
     if (!config) return;
 
+    const lbls = config.labels || {};
     const storeName = config.name || "لوازم یدکی محمدرضا";
     const phoneRaw = config.phoneRaw || "09143525501";
     const phoneDisp = toPersianDigits(config.phoneDisplay || phoneRaw);
@@ -1729,6 +1879,11 @@
     const tgDisp = toPersianDigits(config.telegramPhoneDisplay || config.telegramPhoneRaw || "۰۹۱۴۷۰۰۸۲۴۷");
     const igUrl = config.instagramUrl || "https://instagram.com/mohammadreza.yadak";
     const igHandle = config.instagramHandle || "@mohammadreza.yadak";
+
+    const setTxt = (id, val, fallback) => {
+      const el = document.getElementById(id);
+      if (el && (val || fallback)) el.textContent = val || fallback;
+    };
 
     // نوار اطلاعیه ویژه
     const annBar = document.getElementById("announcement-bar");
@@ -1749,20 +1904,25 @@
 
     // لوگوها، نام فروشگاه و شعار در هدر و فوتر
     document.querySelectorAll(".brand-logo__img").forEach((img) => {
-      if (config.logoImage) img.src = config.logoImage;
+      if (config.logoImage) img.src = resolveAssetSrc(config.logoImage);
       img.alt = `لوگوی ${storeName}`;
     });
     const headerTitle = document.querySelector("#brand-home-link .brand-logo__title");
     const headerSub = document.querySelector("#brand-home-link .brand-logo__subtitle");
     if (headerTitle) headerTitle.textContent = storeName;
-    if (headerSub && config.tagline) headerSub.textContent = config.tagline;
+    if (headerSub && config.tagline !== undefined) headerSub.textContent = config.tagline;
 
     const footerTitle = document.querySelector(".brand-logo--footer .brand-logo__title");
     const footerSub = document.querySelector(".brand-logo--footer .brand-logo__subtitle");
     const footerAboutDesc = document.querySelector(".footer-about__desc");
     if (footerTitle) footerTitle.textContent = storeName;
-    if (footerSub && config.footerSubtitle) footerSub.textContent = config.footerSubtitle;
-    if (footerAboutDesc && config.footerAbout) footerAboutDesc.textContent = config.footerAbout;
+    if (footerSub && config.footerSubtitle !== undefined) footerSub.textContent = config.footerSubtitle;
+    if (footerAboutDesc && config.footerAbout !== undefined) footerAboutDesc.textContent = config.footerAbout;
+
+    // جستجوی هدر
+    if (els.liveSearchInput && lbls.searchPlaceholder) {
+      els.liveSearchInput.placeholder = lbls.searchPlaceholder;
+    }
 
     // نوار بالایی (آدرس و ساعات کاری)
     const topBarSpans = document.querySelectorAll(".top-bar__info .top-bar__item > span");
@@ -1777,14 +1937,19 @@
       if (numEl) numEl.textContent = phoneDisp;
     }
 
+    const emptyCallBtn = document.getElementById("empty-call-btn");
+    if (emptyCallBtn) {
+      emptyCallBtn.href = `tel:${phoneRaw}`;
+      setTxt("empty-call-btn-num", phoneDisp, phoneDisp);
+    }
+
     const cartCall = document.getElementById("cart-direct-call-btn");
     if (cartCall) cartCall.href = `tel:${phoneRaw}`;
 
     const floatPhone = document.getElementById("floating-phone-link");
     if (floatPhone) {
       floatPhone.href = `tel:${phoneRaw}`;
-      const numSpan = floatPhone.querySelector(".ltr-inline");
-      if (numSpan) numSpan.textContent = phoneDisp;
+      setTxt("floating-phone-num", phoneDisp, phoneDisp);
     }
 
     const floatTg = document.getElementById("floating-telegram-link");
@@ -1794,9 +1959,9 @@
     const topIg = document.getElementById("topbar-instagram-link");
     if (topIg) topIg.href = igUrl;
 
-    // بخش هیرو (متون و بنر)
+    // بخش هیرو و باکس جستجوگر خودرو
     const eyebrowSpan = document.querySelector(".hero-eyebrow > span:last-child");
-    if (eyebrowSpan && config.heroEyebrow) eyebrowSpan.textContent = config.heroEyebrow;
+    if (eyebrowSpan && config.heroEyebrow !== undefined) eyebrowSpan.textContent = config.heroEyebrow;
 
     const heroTitle = document.getElementById("hero-main-heading");
     if (heroTitle && (config.heroTitleStart || config.heroTitleHighlight || config.heroTitleEnd)) {
@@ -1808,18 +1973,58 @@
     }
 
     const heroSub = document.querySelector(".hero-subtitle");
-    if (heroSub && config.heroSubtitle) heroSub.textContent = config.heroSubtitle;
+    if (heroSub && config.heroSubtitle !== undefined) heroSub.textContent = config.heroSubtitle;
 
     if (els.heroBannerImg && config.heroBannerImage) {
-      els.heroBannerImg.src = config.heroBannerImage;
+      els.heroBannerImg.src = resolveAssetSrc(config.heroBannerImage);
     }
 
     const overlayTitle = document.querySelector(".hero-overlay-stat__title");
     const overlaySub = document.querySelector(".hero-overlay-stat__sub");
-    if (overlayTitle && config.heroOverlayTitle) overlayTitle.textContent = config.heroOverlayTitle;
+    if (overlayTitle && config.heroOverlayTitle !== undefined) overlayTitle.textContent = config.heroOverlayTitle;
     if (overlaySub) {
-      overlaySub.innerHTML = `مشاوره مستقیم فنی پیش از خرید: <span class="ltr-inline">${escapeHtml(phoneDisp)}</span>`;
+      const ovPrefix = lbls.heroOverlaySubPrefix || "مشاوره مستقیم فنی پیش از خرید:";
+      overlaySub.innerHTML = `${escapeHtml(ovPrefix)} <span class="ltr-inline">${escapeHtml(phoneDisp)}</span>`;
     }
+
+    setTxt("finder-box-title-text", lbls.finderBoxTitle, "جستجوی سریع قطعه بر اساس خودرو");
+    setTxt("finder-box-hint", lbls.finderBoxHint, "انتخاب خودرو و نوع قطعه");
+    setTxt("finder-vehicle-label", lbls.finderVehicleLabel, "نوع خودرو");
+    setTxt("finder-category-label", lbls.finderCategoryLabel, "دسته‌بندی قطعه");
+
+    // تیترها و زیرتیترهای تمام بخش‌های صفحه
+    setTxt("vehicles-strip-heading", lbls.vehiclesSectionTitle, "انتخاب سریع بر اساس خودرو");
+    setTxt("vehicles-strip-desc", lbls.vehiclesSectionDesc, "با کلیک روی خودروی خود، تمامی قطعات و روانکارهای سازگار با آن را ببینید");
+    setTxt("categories-heading", lbls.categoriesSectionTitle, "دسته‌بندی قطعات و ملزومات خودرو");
+    setTxt("categories-desc", lbls.categoriesSectionDesc, "تامین یکجای قطعات فنی، لوازم مصرفی، روغن موتور و چسب‌های تخصصی");
+    setTxt("catalog-heading", lbls.catalogSectionTitle, "فهرست موجودی و قیمت قطعات");
+    setTxt("catalog-desc", lbls.catalogSectionDesc, "برای مشاهده مشخصات کامل فنی روی هر محصول کلیک کنید یا مستقیماً به سبد سفارش بیفزایید");
+    setTxt("catalog-sort-label", lbls.sortLabel, "مرتب‌سازی:");
+    setTxt("sort-opt-featured", lbls.sortFeaturedText, "پیشنهادی فروشگاه");
+    setTxt("sort-opt-asc", lbls.sortPriceAscText, "ارزان‌ترین به گران‌ترین");
+    setTxt("sort-opt-desc", lbls.sortPriceDescText, "گران‌ترین به ارزان‌ترین");
+    setTxt("empty-catalog-title", lbls.emptyCatalogTitle, "قطعه‌ای با این مشخصات در فیلتر فعلی پیدا نشد");
+    setTxt(
+      "empty-catalog-desc",
+      lbls.emptyCatalogDesc,
+      "بسیاری از قطعات کمیاب و خرده‌ریزهای موتوری و برقی در انبار فروشگاه موجود است. فیلترها را پاک کنید یا برای استعلام فوری موجودی تماس بگیرید."
+    );
+    setTxt("tips-heading", lbls.tipsSectionTitle, "نکات فنی و نگهداری خودرو");
+    setTxt("tips-desc", lbls.tipsSectionDesc, "توصیه‌های کاربردی برای افزایش عمر موتور، کاهش مصرف سوخت و تعمیرات اصولی");
+
+    // تیترهای پنجره جزئیات، سبد خرید و پنجره پرداخت
+    setTxt("product-modal-header-title", lbls.productModalHeaderTitle, "مشخصات فنی و بررسی قطعه");
+    setTxt("cart-drawer-title-text", lbls.cartTitle, "سبد سفارش قطعات");
+    setTxt("empty-cart-title", lbls.emptyCartTitle, "سبد خرید شما فعلاً خالی است");
+    setTxt(
+      "empty-cart-desc",
+      lbls.emptyCartDesc,
+      "قطعات، روغن موتور یا ملزومات موردنیاز خود را از کاتالوگ انتخاب کنید تا فاکتور سفارش شما آماده ارسال شود."
+    );
+    setTxt("customer-form-title", lbls.customerFormTitle, "مشخصات خریدار و نحوه تحویل");
+    setTxt("cart-total-label-prefix", lbls.cartTotalLabel, "مبلغ قابل پرداخت");
+    setTxt("cart-currency-label", lbls.currencyLabel, "تومان");
+    setTxt("payment-modal-heading", lbls.paymentModalTitle, "تکمیل پرداخت و نهایی‌سازی سفارش");
 
     // کارت‌های ضمانت و اعتماد
     if (Array.isArray(config.trustItems) && config.trustItems.length > 0) {
@@ -1829,9 +2034,21 @@
         if (!card) return;
         const tEl = card.querySelector(".trust-card__title");
         const dEl = card.querySelector(".trust-card__desc");
-        if (tEl && item.title) tEl.textContent = item.title;
-        if (dEl && item.desc) dEl.textContent = item.desc;
+        if (tEl && item.title !== undefined) tEl.textContent = item.title;
+        if (dEl && item.desc !== undefined) dEl.textContent = item.desc;
       });
+    }
+
+    // دکمه‌های دسترسی سریع فوتر (کاملاً قابل ویرایش از پنل)
+    setTxt("footer-quick-heading", lbls.footerQuickHeading, "دسترسی سریع به قطعات");
+    setTxt("footer-contact-heading", lbls.footerContactHeading, "اطلاعات تماس و نشانی فروشگاه");
+    if (els.footerQuickLinks && Array.isArray(config.footerLinks) && config.footerLinks.length > 0) {
+      els.footerQuickLinks.innerHTML = config.footerLinks
+        .map((lnk) => {
+          const attr = lnk.filterType === "category" ? "data-filter-category" : "data-filter-vehicle";
+          return `<li><button type="button" ${attr}="${escapeHtml(lnk.targetId || "all")}">${escapeHtml(lnk.label || "")}</button></li>`;
+        })
+        .join("");
     }
 
     // فوتر (اطلاعات تماس و کپی‌رایت)
@@ -1867,19 +2084,256 @@
     }
 
     const copyText = document.getElementById("footer-copyright-text");
-    if (copyText) copyText.textContent = `تمامی حقوق برای فروشگاه «${storeName}» محفوظ است.`;
+    if (copyText) {
+      copyText.textContent = lbls.footerCopyright || `تمامی حقوق برای فروشگاه «${storeName}» محفوظ است.`;
+    }
     const endTag = document.getElementById("footer-tagline-end");
-    if (endTag && config.address) endTag.textContent = `${config.address} — عرضه قطعات اصلی خودرو`;
+    if (endTag) {
+      endTag.textContent = lbls.footerEndTagline || `${config.address || "خلخال، جاده سنتو"} — عرضه قطعات اصلی خودرو`;
+    }
 
     // بروزرسانی لیست خودروها در فرم جستجوگر هیرو
     if (els.finderVehicleSelect && vehicles.length > 0) {
       const currentVal = els.finderVehicleSelect.value || "all";
+      const allVehTxt = lbls.allVehiclesText || "همه خودروها";
       els.finderVehicleSelect.innerHTML =
-        `<option value="all">همه خودروها</option>` +
+        `<option value="all">${escapeHtml(allVehTxt)}</option>` +
         vehicles
           .map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.finderLabel || v.name)}</option>`)
           .join("");
-      els.finderVehicleSelect.value = currentVal;
+      els.finderVehicleSelect.value = vehicles.some((v) => v.id === currentVal) ? currentVal : "all";
+    }
+  }
+
+  // ==================== ۱۰. موتور انیمیشن‌های اسکرول، جابه‌جایی و کلیک ====================
+  let revealObserver = null;
+
+  function observeScrollReveals(rootContainer = document) {
+    const animLevel = config.theme?.animationLevel || "rich";
+    const targets = rootContainer.querySelectorAll(".reveal-on-scroll:not(.is-revealed)");
+    if (!targets.length) return;
+
+    if (
+      animLevel === "none" ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-revealed");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -36px 0px", threshold: 0.08 }
+      );
+    }
+
+    targets.forEach((el) => revealObserver.observe(el));
+  }
+
+  function animateFlyToCart(sourceEl) {
+    if (!sourceEl || !els.openCartBtn) return;
+    const animLevel = config.theme?.animationLevel || "rich";
+    if (animLevel === "none" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const srcRect = sourceEl.getBoundingClientRect();
+    const dstRect = els.openCartBtn.getBoundingClientRect();
+    if (!srcRect.width || !dstRect.width) return;
+
+    const orb = document.createElement("span");
+    orb.className = "cart-fly-orb";
+    const startX = srcRect.left + srcRect.width / 2 - 11;
+    const startY = srcRect.top + srcRect.height / 2 - 11;
+    const dx = dstRect.left + dstRect.width / 2 - 11 - startX;
+    const dy = dstRect.top + dstRect.height / 2 - 11 - startY;
+
+    orb.style.left = `${startX}px`;
+    orb.style.top = `${startY}px`;
+    document.body.appendChild(orb);
+
+    requestAnimationFrame(() => {
+      orb.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.35)`;
+      orb.style.opacity = "0.2";
+    });
+
+    setTimeout(() => {
+      orb.remove();
+      if (els.headerCartBadge) {
+        els.headerCartBadge.classList.remove("badge-pop");
+        void els.headerCartBadge.offsetWidth;
+        els.headerCartBadge.classList.add("badge-pop");
+      }
+    }, 520);
+  }
+
+  function initAnimationsEngine() {
+    // علامت‌گذاری بخش‌های ثابت صفحه برای انیمیشن ورود هنگام اسکرول
+    document
+      .querySelectorAll(
+        ".hero-content, .hero-visual, .section-header, .catalog-toolbar, .trust-card, .site-footer .footer-grid > div"
+      )
+      .forEach((el, idx) => {
+        el.classList.add("reveal-on-scroll");
+        el.style.setProperty("--stagger-idx", String(idx % 4));
+      });
+    observeScrollReveals(document);
+
+    // نوار پیشرفت اسکرول و سایه پویای هدر هنگام اسکرول
+    let scrollTicking = false;
+    const updateScrollEffects = () => {
+      scrollTicking = false;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      if (els.siteHeader) {
+        els.siteHeader.classList.toggle("is-scrolled", scrollY > 18);
+      }
+      if (els.scrollProgressBar && !els.scrollProgressTrack?.hidden) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docH > 0 ? Math.min(1, Math.max(0, scrollY / docH)) : 0;
+        els.scrollProgressBar.style.transform = `scaleX(${progress})`;
+      }
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollEffects);
+        }
+      },
+      { passive: true }
+    );
+    updateScrollEffects();
+
+    // موج نورانی لمس و کلیک (Click Ripple) روی تمام دکمه‌ها و کارت‌های تعاملی
+    const rippleSelector =
+      ".btn-add-cart, .btn-details, .btn-finder-submit, .btn-call-header, .btn-cart-header, .btn-modal-add, .btn-online-pay, .btn-card-pay, .btn-sms-order, .btn-telegram-order, .btn-copy-order, .btn-direct-call, .vehicle-pill-card, .category-card, .tip-card__cta, .floating-contact__trigger";
+
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (config.theme?.animationLevel === "none") return;
+        const target = e.target.closest(rippleSelector);
+        if (!target) return;
+
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.65;
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+
+        const ripple = document.createElement("span");
+        ripple.className = "click-ripple";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+
+        target.classList.add("ripple-host");
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 580);
+      },
+      { passive: true }
+    );
+  }
+
+  // ==================== ۱۱. پل ارتباطی پیش‌نمایش زنده در پنل مدیریت ====================
+  function ensurePreviewSampleCartItem() {
+    if (state.cart.length === 0 && products.length > 0) {
+      state.cart = [{ productId: products[0].id, qty: 1 }];
+      renderCart();
+    }
+  }
+
+  function initLivePreviewBridge() {
+    window.addEventListener("message", (e) => {
+      if (e.origin !== window.location.origin) return;
+      const msg = e.data;
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "MR_YADAK_PREVIEW_SYNC" && msg.storeData) {
+        const d = msg.storeData;
+        previewImageMap.clear();
+        if (msg.imageOverrides && typeof msg.imageOverrides === "object") {
+          Object.entries(msg.imageOverrides).forEach(([k, v]) => {
+            if (k && v) previewImageMap.set(k, v);
+          });
+        }
+
+        config = d.config || config;
+        vehicles = Array.isArray(d.vehicles) ? d.vehicles : vehicles;
+        categories = Array.isArray(d.categories) ? d.categories : categories;
+        finderGroups = Array.isArray(d.finderGroups) ? d.finderGroups : finderGroups;
+        products = Array.isArray(d.products) ? d.products : products;
+        tips = Array.isArray(d.tips) ? d.tips : tips;
+
+        // بازسازی کامل کارت‌های کاتالوگ و تمام بخش‌ها با حفظ اسکرول
+        productCardNodes.clear();
+        if (els.productsGrid) els.productsGrid.innerHTML = "";
+
+        hydrateStoreConfig();
+        applyVisualThemeAndButtons();
+        initHeaderCategories();
+        syncFilterControls();
+        renderCatalog(false);
+        renderAutomotiveTips();
+        renderCart();
+        observeScrollReveals(document);
+
+        // اگر مودال محصول یا پنجره پرداخت در پیش‌نمایش باز است، محتوای آن را هم زنده بروزرسانی کن
+        if (state.activeModalProductId && els.modalBackdrop?.classList.contains("is-open")) {
+          const stillExists = getProductById(state.activeModalProductId) || products[0];
+          if (stillExists) openProductModal(stillExists.id);
+        }
+        if (state.activePaymentTab && els.paymentModalBackdrop?.classList.contains("is-open")) {
+          ensurePreviewSampleCartItem();
+          openPaymentModal(state.activePaymentTab);
+        }
+      } else if (msg.type === "MR_YADAK_PREVIEW_ACTION") {
+        const act = msg.action;
+        if (act === "scroll-top") {
+          closePaymentModal();
+          closeProductModal();
+          closeCartDrawer();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (act === "scroll-catalog") {
+          closePaymentModal();
+          closeProductModal();
+          closeCartDrawer();
+          scrollToCatalog();
+        } else if (act === "open-product-modal") {
+          closePaymentModal();
+          closeCartDrawer();
+          if (products[0]) openProductModal(products[0].id);
+        } else if (act === "open-cart") {
+          closePaymentModal();
+          closeProductModal();
+          ensurePreviewSampleCartItem();
+          openCartDrawer();
+        } else if (act === "open-payment") {
+          closeProductModal();
+          closeCartDrawer();
+          ensurePreviewSampleCartItem();
+          openPaymentModal("online");
+        } else if (act === "scroll-footer") {
+          closePaymentModal();
+          closeProductModal();
+          closeCartDrawer();
+          document.getElementById("site-footer")?.scrollIntoView({ behavior: "smooth" });
+          els.floatingWidget?.classList.add("is-open");
+        }
+      }
+    });
+
+    if (isLivePreviewMode && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "MR_YADAK_PREVIEW_READY" }, window.location.origin);
     }
   }
 
@@ -1920,10 +2374,12 @@
     applyVisualThemeAndButtons();
     initHeaderCategories();
     syncFilterControls();
-    renderCatalog();
+    renderCatalog(false);
     renderAutomotiveTips();
     renderCart();
     bindEvents();
+    initAnimationsEngine();
+    initLivePreviewBridge();
   }
 
   if (document.readyState === "loading") {
