@@ -204,7 +204,7 @@ const __STORE_DATA__ = {
       "shippingNote": "تحویل حضوری در خلخال (جاده سنتو) رایگان — ارسال سریع به سراسر کشور",
       "shippingFee": 0,
       "onlineGateway": {
-        "enabled": true,
+        "enabled": false,
         "provider": "payping",
         "merchantIdOrUsername": "",
         "gatewayUrl": "",
@@ -213,9 +213,9 @@ const __STORE_DATA__ = {
       },
       "cardToCard": {
         "enabled": true,
-        "cardNumber": "",
-        "cardHolder": "محمدرضا",
-        "bankName": "بانک ملت",
+        "cardNumber": "6037991796601379",
+        "cardHolder": "سید محمدرضا اکبری آلهاشم",
+        "bankName": "بانک ملی",
         "shebaNumber": "",
         "buttonText": "پرداخت کارت‌به‌کارت بانکی",
         "buttonCustomImg": ""
@@ -226,7 +226,7 @@ const __STORE_DATA__ = {
         "buttonCustomImg": ""
       },
       "smsOrder": {
-        "enabled": true,
+        "enabled": false,
         "buttonText": "ارسال سفارش با پیامک (بدون فیلترشکن)",
         "buttonCustomImg": ""
       },
