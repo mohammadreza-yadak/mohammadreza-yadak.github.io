@@ -393,6 +393,32 @@ const __STORE_DATA__ = {
   ],
   "products": [
     {
+      "id": "part-1798205526550",
+      "code": "م‌ر-جدید",
+      "title": "کاسه نمد جلوی گیربکس نیسان (تتراد)",
+      "category": "engine-fuel",
+      "brand": "تتراد",
+      "price": 950000,
+      "inStock": true,
+      "stockLabel": "موجود در انبار",
+      "featuredBadge": "ضمانت اصالت",
+      "image": "./assets/images/part-1798205418752.jpg",
+      "vehicles": [
+        "nissan"
+      ],
+      "compatibilityLabels": [
+        "نیسان"
+      ],
+      "shortDesc": "کاسه نمد جلوی گیربکس نیسان (تتراد)",
+      "fullDesc": "کاسه نمد جلوی گیربکس نیسان (تتراد)",
+      "specs": [
+        {
+          "label": "ضمانت",
+          "value": "اصالت و سلامت فیزیکی کالا"
+        }
+      ]
+    },
+    {
       "id": "part-1798205214066",
       "code": "م‌ر-جدید",
       "title": "کیت دیسک و صفحه نیسان دیزل FAW با بلبرینگ",
